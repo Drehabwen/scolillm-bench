@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you use ScoliLLM-Bench code or results, please cite the benchmark paper and the Scoliosis1K dataset papers. The benchmark paper citation will be updated when a preprint/DOI is available."
+title: "ScoliLLM-Bench: Benchmarking Large Language Models and Agents for Gait-Based Scoliosis Screening"
+type: software
+version: "0.1.0"
+date-released: "2026-12-29"
+license: MIT
+repository-code: "https://github.com/Drehabwen/scolillm-bench"
+authors:
+  - family-names: Wen
+    given-names: Changhui
+  - family-names: Hou
+    given-names: Jianpeng
+  - family-names: Xia
+    given-names: Jun
+keywords:
+  - scoliosis screening
+  - gait analysis
+  - large language models
+  - agents
+  - benchmark
+references:
+  - type: conference-paper
+    title: "Gait Patterns as Biomarkers: A Video-Based Approach for Classifying Scoliosis"
+    authors:
+      - family-names: Zhou
+        given-names: Zirui
+      - family-names: Liang
+        given-names: Junhao
+      - family-names: Peng
+        given-names: Zizhao
+      - family-names: Fan
+        given-names: Chao
+      - family-names: An
+        given-names: Fengwei
+      - family-names: Yu
+        given-names: Shiqi
+    year: 2024
+    conference-name: "International Conference on Medical Image Computing and Computer-Assisted Intervention"
+  - type: conference-paper
+    title: "Pose as Clinical Prior: Learning Dual Representations for Scoliosis Screening"
+    authors:
+      - family-names: Zhou
+        given-names: Zirui
+      - family-names: Peng
+        given-names: Zizhao
+      - family-names: Jin
+        given-names: Dongyang
+      - family-names: Fan
+        given-names: Chao
+      - family-names: An
+        given-names: Fengwei
+      - family-names: Yu
+        given-names: Shiqi
+    year: 2025
+    conference-name: "International Conference on Medical Image Computing and Computer-Assisted Intervention"

@@ -1,0 +1,10 @@
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The image is a 4x4 contact sheet of 16 evenly spaced silhouette frames from a 300-frame walking sequence. Frames are in row-major order: top-left is the first frame, bottom-right is the last. Each tile is a white-on-black binary silhouette.
+
+Classify this sequence into exactly one of: negative, neutral, positive.
+
+Use only the visual data provided. Return only a JSON object with this schema:
+{"label": "negative|neutral|positive", "confidence": 0.0}
+
+confidence should be a number between 0 and 1. Do not output anything before or after the JSON object.

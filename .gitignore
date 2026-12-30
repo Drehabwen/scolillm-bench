@@ -1,0 +1,25 @@
+# Secrets and local-only configuration
+.secrets/
+code/.secrets/
+config.json
+code/config.json
+
+# Dataset-derived content (must not be redistributed)
+benchmark/
+outputs/
+code/benchmark/
+code/outputs/
+agentic_*_private/
+agentic_*_anon/
+code/agentic_*_private/
+code/agentic_*_anon/
+token_mapping.csv
+*.key
+
+# Python / OS caches
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db

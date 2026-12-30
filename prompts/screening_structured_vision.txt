@@ -1,0 +1,14 @@
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The image is a 4x4 contact sheet of 16 evenly spaced silhouette frames from a 300-frame walking sequence. Frames are in row-major order: top-left is the first frame, bottom-right is the last. Each tile is a white-on-black binary silhouette.
+
+Assign one screening category:
+- low_risk: corresponds to the negative three-class category;
+- suspicious: the combined category for the neutral or positive three-class categories.
+
+This is a screening benchmark, not a clinical diagnosis. Use only the visual data provided; do not rely on outside assumptions about prevalence or identity.
+
+Return only one JSON object:
+{"label": "low_risk|suspicious", "confidence": 0.0, "brief_reason": "one short sentence"}
+
+confidence must be between 0 and 1. The brief_reason must be under 25 words. Do not output anything before or after the JSON object.

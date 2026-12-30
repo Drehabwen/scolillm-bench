@@ -1,0 +1,13 @@
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The input is a 102-dimensional feature vector derived from 300 frames of 17 body keypoints. The first 51 values are temporal means and the next 51 are temporal standard deviations. For each block, features are ordered by 17 joints, and within each joint by x, y, confidence. Coordinates are hip-centred and divided by the per-frame torso length; confidence is in [0,1].
+
+Classify this sequence into exactly one of: negative, neutral, positive.
+
+Use only the measurement data provided. Return only a JSON object with this schema:
+{"label": "negative|neutral|positive", "confidence": 0.0}
+
+Before the JSON, prefix the JSON with nothing. confidence should be a number between 0 and 1.
+
+INPUT_JSON:
+{{INPUT_JSON}}

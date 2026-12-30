@@ -1,0 +1,18 @@
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The input is a 102-dimensional feature vector derived from 300 frames of 17 body keypoints. The first 51 values are temporal means (average posture/confidence over time); the next 51 are temporal standard deviations (how much each coordinate fluctuates over time). For each block, features are ordered by 17 joints, and within each joint by x, y, confidence. Coordinates are hip-centred and divided by the per-frame torso length; confidence is in [0,1].
+
+Three ordinal screening categories are used:
+- negative: no evidence of increased screening suspicion;
+- neutral: an intermediate or uncertain screening category;
+- positive: the highest screening-suspicion category.
+
+These are screening categories, not a clinical diagnosis. Use only the data provided; do not rely on outside assumptions about prevalence or identity.
+
+Return only one JSON object:
+{"label": "negative|neutral|positive", "confidence": 0.0, "brief_reason": "one short sentence"}
+
+confidence must be between 0 and 1. The brief_reason must be under 25 words. Do not output anything before or after the JSON object.
+
+INPUT_JSON:
+{{INPUT_JSON}}

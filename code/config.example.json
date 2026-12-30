@@ -1,0 +1,11 @@
+{
+  "pose_root": "/path/to/Scoliosis1K-pose-pkl",
+  "split_file": "/path/to/Scoliosis1K_118.json",
+  "full_release_manifest": "/path/to/Scoliosis1K/full_release/manifest.csv",
+  "audit_samples": "/path/to/Scoliosis1K/full_release/audit_samples.csv",
+  "silhouette_root": "/path/to/Scoliosis1K/sil-pkl",
+  "out_dir": "outputs",
+  "benchmark_dir": "benchmark",
+  "class_names": ["negative", "neutral", "positive"],
+  "screening_labels": ["low_risk", "suspicious"]
+}

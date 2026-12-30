@@ -23,3 +23,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+
+# Individual gait illustration (local only)
+/figures/Fig1_graphical_abstract.*

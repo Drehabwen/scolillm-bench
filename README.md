@@ -4,22 +4,23 @@
 
 ScoliLLM-Bench is a benchmark for evaluating how well zero-shot language models and supervised coding agents recover scoliosis screening labels from walking sequences. It uses the **Scoliosis1K** pose and silhouette release, with 744 training and 749 test sequences.
 
-> **The source dataset and sample-level analysis files are not included.** Scoliosis1K is governed by its own [Dataset Release Agreement](https://zhouzi180.github.io/Scoliosis1K/static/resources/Scoliosis1k_release_agreement.pdf). The repository contains code, prompt templates, aggregate tables, and manuscript materials. The rendered Figure 1 already includes four silhouette stills and the corresponding keypoint illustration; no standalone dataset images, pose-feature arrays, sample-level manifests, per-sample predictions, linkage keys, or provider caches are included.
+> **The source dataset and sample-level analysis files are not included.** Scoliosis1K is governed by its own [Dataset Release Agreement](https://zhouzi180.github.io/Scoliosis1K/static/resources/Scoliosis1k_release_agreement.pdf). The repository contains code, prompt templates, aggregate tables, and manuscript materials. Figure 1, which uses individual gait data, is omitted from the public repository and public manuscript PDF. No individual dataset images, pose-feature arrays, sample-level manifests, per-sample predictions, linkage keys, or provider caches are included.
 
 ## What is in v11
 
 - Three zero-shot models (DeepSeek Flash, Claude Opus 5.6, Qwen4 Max) × 2 tasks × 2 input formats × 2 prompts = 24 direct conditions.
 - Six supervised coding workflows on the pose-summary track.
+- A separate repeat execution of four DeepSeek minimal-prompt conditions on the same 749 test sequences (Supplement S10; 2,996 additional valid responses, not part of the 24 primary conditions).
 - Main analysis uses sequence-level labels: **N** = negative (low risk), **B** = borderline (the release stores this code as `neutral`), **P** = positive. The secondary review endpoint is **B+P** versus N.
 - Paired permutation tests with Holm correction, ROC/PR analyses, predictive values under prevalence scenarios, feature ablations, and a separate sparse-silhouette experiment.
 - An exploratory full-rate temporal baseline using all 300 frames of the released pose sequences: seven image-plane movement channels, lag and trunk–pelvis coupling features, a 300-frame 1D-CNN and a cycle-frequency-normalised CNN (Supplement S9).
-- Figure 1 follows the supplied three-column reference layout using **four real silhouette frames and the measured 17-point keypoints from the same test-sequence frames**; its ranges are computed from the actual v11 aggregate results (`analysis/make_fig1_reference.py`).
+- The original Figure 1 is not distributed here; authorized users may regenerate it locally using the supplied script (`analysis/make_fig1_reference.py`).
 - The paper studies agreement with dataset screening labels. It cannot establish diagnostic accuracy for radiographic scoliosis.
 
 ## Repository layout
 
 ```text
-ScoliLLM-Bench_v11_CAS.tex / .pdf     v11 main text for Meta-Radiology in the Elsevier CAS double-column template
+ScoliLLM-Bench_v11_CAS.tex / .pdf     v11 public main text (Figure 1 omitted; scientific content unchanged)
 Supplement.tex / Supplement_v11.pdf    v11 supplementary material
 design.tex, references.bib, tables/, figures/
 cas-dc.cls, cas-common.sty, cas-model2-names.bst   Elsevier CAS template files (unmodified)
@@ -58,7 +59,7 @@ python analysis/figures.py
 
 `verify.py` is the public self-check: it recalculates performance from 49 confusion matrices, reproduces paired swap tests with Holm correction, verifies ROC/AP from threshold coordinates, and evaluates predictive-value scenarios. Exact sequence-bootstrap replication and model refits require the authorized author archive.
 
-`analysis/figures.py` regenerates Figures 2–5 from the aggregate tables. Figure 1 is generated separately by `analysis/make_fig1_reference.py` from authorized raw silhouette/keypoint pickles plus the aggregate results; the rendered Figure 1 is included under `figures/` and is left untouched by `figures.py`.
+`analysis/figures.py` regenerates Figures 2–5 from the aggregate tables. Figure 1 is generated separately by `analysis/make_fig1_reference.py` from authorized raw silhouette/keypoint pickles plus the aggregate results; the rendered Figure 1 is not distributed and must remain local.
 
 `python analysis/audit.py <author_archive>` is the optional full local verification path for authors who have the authorized archive. Do not upload that archive or its sample-level contents.
 
@@ -84,7 +85,7 @@ pdflatex ScoliLLM-Bench_v11_CAS.tex
 pdflatex ScoliLLM-Bench_v11_CAS.tex
 ```
 
-The paper uses tables and vector figures included under `tables/` and `figures/`. The updated supplementary material includes S9 and Tables S13–S14 for the full-rate temporal analyses; compile it with XeLaTeX:
+The public PDF omits Figure 1 and retains the original figure numbering. The remaining tables and vector figures are included under `tables/` and `figures/`. The supplementary material includes S9 (full-rate temporal analysis) and S10 (DeepSeek repeat execution; aggregate data in `results/deepseek_repeat_aggregate.csv`); compile it with XeLaTeX:
 
 ```bash
 xelatex Supplement.tex

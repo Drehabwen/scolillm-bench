@@ -2,7 +2,7 @@
 """Draw ScoliLLM-Bench Figure 1 in the supplied three-column reference layout.
 
 The gait row uses real Scoli1K silhouette frames and real 17-keypoint COCO pose
-recordings from test sequence 00004 (frames 0, 75, 149, 224). The ranges in the
+recordings from an authorized test sequence (frames 0, 75, 149, 224). The ranges in the
 Results panel are calculated from the v11 aggregate tables in ``results/``.
 No synthetic/generated gait imagery is used.
 """
@@ -266,8 +266,8 @@ def build(sil_path: Path, pose_path: Path, results_dir: Path, out_dir: Path, fra
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sil-pkl", type=Path, required=True, help="e.g. Scoliosis1K sil-pkl/00004_positive.pkl")
-    ap.add_argument("--pose-pkl", type=Path, required=True, help="e.g. Scoliosis1K pose pkl for 00004 frame stack")
+    ap.add_argument("--sil-pkl", type=Path, required=True, help="authorized local silhouette pickle")
+    ap.add_argument("--pose-pkl", type=Path, required=True, help="matching authorized local pose pickle")
     ap.add_argument("--results-dir", type=Path, default=Path(__file__).resolve().parents[1] / "results")
     ap.add_argument("--out-dir", type=Path, default=Path(__file__).resolve().parents[1] / "figures")
     ap.add_argument("--frames", default="0,75,149,224")

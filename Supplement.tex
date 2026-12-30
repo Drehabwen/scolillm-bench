@@ -160,4 +160,38 @@ Logistic regression used a training-only scaler, balanced class weights and $C=1
 \noindent\footnotesize Values are medians [interquartile range] in torso-normalised image-plane units; cycle frequency is in Hz and peak lag is in frames. Descriptors were computed from all 300 frames. They are descriptive; no hypothesis tests were performed.
 
 The shoulder and pelvic tilt signals were closely coupled: the median peak absolute correlation was 0.84--0.87 across classes and the median absolute lag was 0 [0--1] frame. Positive sequences had a slightly larger mean absolute shoulder tilt (0.0345) than negative sequences (0.0285); knee and ankle height differences were similar. These descriptors are not adjusted for age, sex, camera distance or tracking quality.
+
+\newpage
+\normalsize
+\section*{S10\quad Repeat execution of four DeepSeek direct conditions}
+On 30 December 2026, a separately conducted repeat run evaluated the same 749 test sequences with \texttt{deepseek-flash}, using the four minimal-prompt conditions T11, T13, B11 and B13 (Sections S1 and S3). The run report records the API alias corresponding to DeepSeek-V4.1-Flash-1214, temperature 0, a 200-token cap, JSON object output and disabled thinking. These are reported call settings; the repeat archive contains response records rather than a complete request log.
+
+All 2,996 returned predictions were parsed successfully. Each condition contained 749 unique keys, identical to the frozen test manifest and the corresponding original condition. Every stored reference label agreed with the manifest, and each predicted label agreed with the archived JSON response. We recomputed the confusion matrices and point estimates. For each condition we compared macro-F1 with the original minimal-prompt run. Percentile intervals used 2,000 sequence bootstrap resamples (NumPy generator, seed 20261224, test keys sorted); the same sampled indices were used for both runs to estimate the paired difference.
+
+\tc{S15}{Original and repeat execution of DeepSeek minimal-prompt conditions}
+{\sffamily\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}\toprule
+Condition & Original & Repeat [95\% CI] & $\Delta$ [95\% CI] & Agreement\\\midrule
+T11 / Pose, three-class & 0.2245 & 0.2339 [0.2085, 0.2598] & +0.0094 [-0.0114, +0.0304] & 604/749\\
+T13 / Grid, three-class & 0.0977 & 0.0960 [0.0833, 0.1088] & -0.0017 [-0.0053, 0.0000] & 748/749\\
+B11 / Pose, binary & 0.3398 & 0.3491 [0.3158, 0.3835] & +0.0093 [-0.0155, +0.0330] & 689/749\\
+B13 / Grid, binary & 0.2161 & 0.2141 [0.1938, 0.2334] & -0.0021 [-0.0064, 0.0000] & 748/749\\
+\bottomrule
+\end{tabular*}\par}
+\note{Scores are macro-F1. $\Delta$ subtracts the original score from the repeat score; agreement counts identical labels on the same sequences. Intervals are descriptive, paired by sequence for $\Delta$, and do not measure variation over further API runs.}
+
+\tc{S16}{Repeat-run confusion counts and point estimates}
+{\sffamily\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccrr@{}}\toprule
+Condition & Row 1 & Row 2 & Row 3 & Accuracy & Balanced acc.\\\midrule
+Pose, three-class & 93/111/0 & 35/91/0 & 120/299/0 & 0.2457 & 0.3927\\
+Grid, three-class & 0/204/0 & 0/126/0 & 0/419/0 & 0.1682 & 0.3333\\
+Pose, binary & 194/10 & 466/79 & -- & 0.3645 & 0.5480\\
+Grid, binary & 204/0 & 545/0 & -- & 0.2724 & 0.5000\\
+\bottomrule
+\end{tabular*}\par}
+\note{Each row cell lists predicted counts in the order N/B/P for three-class requests or N/(B+P) for binary requests. Reference rows follow that same order; the binary task has two rows.}
+
+No three-class prediction in the repeat run was P. For grid inputs, all three-class calls were B and all binary calls were N. Pose-based binary requests flagged 79 of 545 reference B+P sequences (sensitivity 0.1450) and 10 of 204 reference N sequences (specificity 0.9510). The four macro-F1 differences were small, and all paired intervals included zero. No class-probability vectors were returned. This repeat execution checks the stability of the direct results on the same test set; it is not a new model, an independent cohort or an additional primary condition.
+
 \end{document}

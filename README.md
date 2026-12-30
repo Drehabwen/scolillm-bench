@@ -12,6 +12,7 @@ ScoliLLM-Bench is a benchmark for evaluating how well zero-shot language models 
 - Six supervised coding workflows on the pose-summary track.
 - Main analysis uses sequence-level labels: **N** = negative (low risk), **B** = borderline (the release stores this code as `neutral`), **P** = positive. The secondary review endpoint is **B+P** versus N.
 - Paired permutation tests with Holm correction, ROC/PR analyses, predictive values under prevalence scenarios, feature ablations, and a separate sparse-silhouette experiment.
+- Figure 1 follows the supplied three-column reference layout using **four real silhouette frames and the measured 17-point keypoints from the same test-sequence frames**; its ranges are computed from the actual v11 aggregate results (`analysis/make_fig1_reference.py`).
 - The paper studies agreement with dataset screening labels. It cannot establish diagnostic accuracy for radiographic scoliosis.
 
 ## Repository layout
@@ -54,6 +55,8 @@ python analysis/figures.py
 ```
 
 `verify.py` is the public self-check: it recalculates performance from 49 confusion matrices, reproduces paired swap tests with Holm correction, verifies ROC/AP from threshold coordinates, and evaluates predictive-value scenarios. Exact sequence-bootstrap replication and model refits require the authorized author archive.
+
+`analysis/figures.py` regenerates Figures 2–5 from the aggregate tables. Figure 1 is generated separately by `analysis/make_fig1_reference.py` from authorized raw silhouette/keypoint pickles plus the aggregate results; the rendered Figure 1 is included under `figures/` and is left untouched by `figures.py`.
 
 `python analysis/audit.py <author_archive>` is the optional full local verification path for authors who have the authorized archive. Do not upload that archive or its sample-level contents.
 

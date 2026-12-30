@@ -18,7 +18,7 @@ ScoliLLM-Bench is a benchmark for evaluating how well zero-shot language models 
 ## Repository layout
 
 ```text
-ScoliLLM-Bench_v11_CAS.tex / .pdf     v11 main text in the Elsevier CAS double-column template
+ScoliLLM-Bench_v11_CAS.tex / .pdf     v11 main text for Meta-Radiology in the Elsevier CAS double-column template
 Supplement.tex / Supplement_v11.pdf    v11 supplementary material
 design.tex, references.bib, tables/, figures/
 cas-dc.cls, cas-common.sty, cas-model2-names.bst   Elsevier CAS template files (unmodified)
@@ -62,7 +62,7 @@ python analysis/figures.py
 
 ## Build the paper
 
-The v11 main text is typeset with the previously used journal template: Elsevier CAS double-column (`cas-dc.cls` / `cas-common.sty` from `els-cas-templates` v2.4, copied unmodified). From the repository root, with pdfLaTeX and Biber installed:
+The v11 main text is typeset for submission to **Meta-Radiology** with its Elsevier CAS double-column template (`cas-dc.cls` / `cas-common.sty` from `els-cas-templates` v2.4, copied unmodified). From the repository root, with pdfLaTeX and Biber installed:
 
 ```bash
 pdflatex ScoliLLM-Bench_v11_CAS.tex

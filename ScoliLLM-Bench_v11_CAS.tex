@@ -25,20 +25,28 @@
 \def\textpagefraction{.001}
 
 \shorttitle{Gait-based scoliosis screening with language models and coding agents}
-\shortauthors{Wen, Hou and Xia}
+\shortauthors{Wen et al.}
 
 \title[mode=title]{Gait-based scoliosis screening with language models and supervised coding agents}
 
 \author[1]{Changhui Wen}
 \ead{2384928576@qq.com}
 
+\author[4,5]{Tianyang Yu}
+\ead{tyyu_tcm@163.com}
+
+\author[4]{Yibo Wu}[orcid=0009-0003-0848-3588]
+\ead{2394003947@qq.com}
+
+\author[4]{Wanting Wang}[orcid=0009-0003-3345-0497]
+\ead{3426522033@qq.com}
+
+\author[4]{KunPeng Lin}[orcid=0009-0003-9136-1759]
+\ead{3170160351@qq.com}
+
 \author[2,3]{Jianpeng Hou}[orcid=0009-0007-6781-6644]
 \cormark[1]
 \ead{13251513888@163.com}
-
-\author[4]{Jun Xia}[orcid=0000-0003-0645-7389]
-\cormark[1]
-\ead{xiajun01@sus.edu.cn}
 
 \affiliation[1]{organization={Second Clinical Medical College, Heilongjiang University of Chinese Medicine},
             city={Harbin},
@@ -49,11 +57,16 @@
 \affiliation[3]{organization={Department of Physical Education, Heilongjiang University of Chinese Medicine},
             city={Harbin},
             country={China}}
-\affiliation[4]{organization={School of Exercise and Health, Shanghai University of Sport},
-            city={Shanghai},
+\affiliation[4]{organization={Heilongjiang University of Chinese Medicine},
+            city={Harbin},
+            postcode={150040},
+            country={China}}
+\affiliation[5]{organization={Department of Acupuncture and Moxibustion, Second Affiliated Hospital of Heilongjiang University of Chinese Medicine},
+            city={Harbin},
+            postcode={150001},
             country={China}}
 
-\cortext[1]{Correspondence to Jianpeng Hou (13251513888@163.com) and Jun Xia (xiajun01@sus.edu.cn).}
+\cortext[1]{Correspondence to Jianpeng Hou (13251513888@163.com).}
 
 \begin{abstract}
 \textbf{Objective.} To assess how well zero-shot language models and supervised coding agents recover scoliosis screening labels from walking sequences.
@@ -244,15 +257,28 @@ This secondary analysis used de-identified sequence representations and screenin
 The accompanying reproducibility materials contain aggregate confusion counts, paired tables, curve coordinates, prompt templates, analysis scripts and figure code. The source gait data are available for academic use through the Scoliosis1K application process \cite{site}. Raw or derived participant-level inputs, linkage keys and provider caches are excluded. Recalculating the full analysis from individual predictions requires access to the authorized evaluation archive. The accompanying summaries permit independent checks of reported point estimates.
 
 \subsection*{Author contributions}
+\begin{sloppypar}
 \lead{Changhui Wen}Conceptualization, methodology, software, formal analysis, investigation, data curation, visualization and writing of the original draft.\\
-\lead{Jianpeng Hou}Conceptualization, methodology, supervision, validation and manuscript review and editing.\\
-\lead{Jun Xia}Supervision, validation and manuscript review and editing.
+\lead{Tianyang Yu}Clinical resources, funding acquisition, and manuscript review and editing.\\
+\lead{Yibo Wu}Data curation, investigation, validation, and manuscript review and editing.\\
+\lead{Wanting Wang}Investigation, validation, and manuscript review and editing.\\
+\lead{KunPeng Lin}Investigation, validation, and manuscript review and editing.\\
+\lead{Jianpeng Hou}Conceptualization, methodology, supervision, validation and manuscript review and editing.
+\end{sloppypar}
 
 \subsection*{Author details}
-Changhui Wen, \href{mailto:2384928576@qq.com}{2384928576@qq.com}. Jianpeng Hou, lead contact, \href{https://orcid.org/0009-0007-6781-6644}{ORCID 0009-0007-6781-6644}. Jun Xia, co-corresponding author, \href{https://orcid.org/0000-0003-0645-7389}{ORCID 0000-0003-0645-7389}.
+\begin{sloppypar}
+\raggedright
+Changhui Wen, \href{mailto:2384928576@qq.com}{2384928576@qq.com}.\\
+Tianyang Yu, \href{mailto:tyyu\_tcm@163.com}{tyyu\_tcm@163.com}.\\
+Yibo Wu, \href{mailto:2394003947@qq.com}{2394003947@qq.com}, \href{https://orcid.org/0009-0003-0848-3588}{ORCID 0009-0003-0848-3588}.\\
+Wanting Wang, \href{mailto:3426522033@qq.com}{3426522033@qq.com}, \href{https://orcid.org/0009-0003-3345-0497}{ORCID 0009-0003-3345-0497}.\\
+KunPeng Lin, \href{mailto:3170160351@qq.com}{3170160351@qq.com}, \href{https://orcid.org/0009-0003-9136-1759}{ORCID 0009-0003-9136-1759}.\\
+Jianpeng Hou, lead contact and corresponding author, \href{https://orcid.org/0009-0007-6781-6644}{ORCID 0009-0007-6781-6644}.
+\end{sloppypar}
 
 \subsection*{Funding and competing interests}
-The authors report no specific grant from public, commercial or nonprofit funding agencies and no known competing financial interests or personal relationships that could have influenced the work.
+This work was supported by the Heilongjiang Province Postdoctoral Science Foundation (General Program, grant LBH-Z21216) and the Heilongjiang Provincial Traditional Chinese Medicine Scientific Research Youth Project (grant ZHY2024-248). The authors report no known competing financial interests or personal relationships that could have influenced the work.
 
 \subsection*{Use of AI-assisted tools}
 OpenAI Codex assisted with drafting and editing, analysis code, statistical cross-checks and the production of data-driven figures. The language models evaluated as study systems are described separately in Supplement S1. Responsibility for scientific interpretation and the submitted manuscript rests with the authors.

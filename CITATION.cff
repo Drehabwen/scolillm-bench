@@ -9,10 +9,20 @@ repository-code: "https://github.com/Drehabwen/scolillm-bench"
 authors:
   - family-names: Wen
     given-names: Changhui
+  - family-names: Yu
+    given-names: Tianyang
+  - family-names: Wu
+    given-names: Yibo
+    orcid: "https://orcid.org/0009-0003-0848-3588"
+  - family-names: Wang
+    given-names: Wanting
+    orcid: "https://orcid.org/0009-0003-3345-0497"
+  - family-names: Lin
+    given-names: KunPeng
+    orcid: "https://orcid.org/0009-0003-9136-1759"
   - family-names: Hou
     given-names: Jianpeng
-  - family-names: Xia
-    given-names: Jun
+    orcid: "https://orcid.org/0009-0007-6781-6644"
 keywords:
   - scoliosis screening
   - gait analysis

@@ -12,6 +12,7 @@ ScoliLLM-Bench is a benchmark for evaluating how well zero-shot language models 
 - Six supervised coding workflows on the pose-summary track.
 - Main analysis uses sequence-level labels: **N** = negative (low risk), **B** = borderline (the release stores this code as `neutral`), **P** = positive. The secondary review endpoint is **B+P** versus N.
 - Paired permutation tests with Holm correction, ROC/PR analyses, predictive values under prevalence scenarios, feature ablations, and a separate sparse-silhouette experiment.
+- An exploratory full-rate temporal baseline using all 300 frames of the released pose sequences: seven image-plane movement channels, lag and trunk–pelvis coupling features, a 300-frame 1D-CNN and a cycle-frequency-normalised CNN (Supplement S9).
 - Figure 1 follows the supplied three-column reference layout using **four real silhouette frames and the measured 17-point keypoints from the same test-sequence frames**; its ranges are computed from the actual v11 aggregate results (`analysis/make_fig1_reference.py`).
 - The paper studies agreement with dataset screening labels. It cannot establish diagnostic accuracy for radiographic scoliosis.
 
@@ -23,7 +24,7 @@ Supplement.tex / Supplement_v11.pdf    v11 supplementary material
 design.tex, references.bib, tables/, figures/
 cas-dc.cls, cas-common.sty, cas-model2-names.bst   Elsevier CAS template files (unmodified)
 code/        Core benchmark builders and direct/agentic runners
-analysis/    v11 audit, verification, table, prompt, figure and future-analysis code
+analysis/    v11 audit, verification, table, prompt, figure and full-rate temporal baseline code
 results/     v11 aggregate CSVs only (confusion counts, summaries, curves; no sample rows)
 prompts/     The eight original direct prompt templates
 docs/        Results snapshot
@@ -39,6 +40,7 @@ From the v11 abstract and aggregate tables:
 - 17,976 direct responses; **17,948 valid labels** (28 failures in pose-input conditions).
 - Three-class macro-F1: **0.0977–0.2349** for zero-shot prompts and **0.6399–0.7078** for supervised agents.
 - Logistic regression: **0.7148**; RBF-SVM: **0.6991**.
+- Exploratory full-rate temporal-feature logistic regression: **0.7531** (95% CI 0.7182–0.7860), versus **0.7285** for a 300-frame coordinate-only 1D-CNN and **0.6440** for the cycle-frequency-normalised CNN.
 - Highest-scoring supervised agent differed from logistic regression by **−0.0071** (paired 95% CI −0.0406 to 0.0270). No agent exceeded LR in observed macro-F1.
 - Direct binary screening sensitivity peaked at **0.2183**.
 
@@ -60,6 +62,17 @@ python analysis/figures.py
 
 `python analysis/audit.py <author_archive>` is the optional full local verification path for authors who have the authorized archive. Do not upload that archive or its sample-level contents.
 
+With authorized pose pickles and the local v11 manifest, the full-rate temporal analysis is reproduced by:
+
+```bash
+python analysis/full_rate_temporal.py \
+  --pose-root /path/to/Scoliosis1K-pose-pkl \
+  --manifest /path/to/manifest_v2.csv \
+  --out results
+```
+
+The script writes only aggregate tables (`full_rate_temporal_metrics.csv`, `full_rate_temporal_pairwise.csv`, `temporal_asymmetry_test.csv`) and needs no test labels for model fitting. The CNN portion requires PyTorch; `--no-cnn` runs the logistic-regression comparators only.
+
 ## Build the paper
 
 The v11 main text is typeset for submission to **Meta-Radiology** with its Elsevier CAS double-column template (`cas-dc.cls` / `cas-common.sty` from `els-cas-templates` v2.4, copied unmodified). From the repository root, with pdfLaTeX and Biber installed:
@@ -71,7 +84,12 @@ pdflatex ScoliLLM-Bench_v11_CAS.tex
 pdflatex ScoliLLM-Bench_v11_CAS.tex
 ```
 
-The paper uses tables and vector figures included under `tables/` and `figures/`. The v11 supplementary material remains in the form supplied in the WeChat v11 package; `Supplement_v11.pdf` is included for reference.
+The paper uses tables and vector figures included under `tables/` and `figures/`. The updated supplementary material includes S9 and Tables S13–S14 for the full-rate temporal analyses; compile it with XeLaTeX:
+
+```bash
+xelatex Supplement.tex
+xelatex Supplement.tex
+```
 
 ## Data access and licensing
 

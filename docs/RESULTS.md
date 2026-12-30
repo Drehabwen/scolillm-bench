@@ -50,10 +50,21 @@ Other aggregate tables:
 - `results/without_pilot.csv` — sensitivity to removing the 100 pilot sequences
 - `results/v10_check.csv`, `results/archive_checks.csv` — audit against historic summaries
 
+## Full-rate temporal baseline (exploratory; Supplement S9)
+
+Using all 300 frames of the released pose sequences on the same 744/749 split:
+
+- Pooled 102-feature logistic regression: **0.7148** macro-F1 (95% CI 0.6778–0.7501).
+- Pooled plus lag, shoulder–pelvis coupling and cycle-frequency features: **0.7531** (0.7182–0.7860); paired difference from pooled **+0.0383** (95% CI 0.0059–0.0690; unadjusted permutation p=0.0175).
+- Coordinate-only 300-frame 1D-CNN: **0.7285** (0.6914–0.7625); it exceeded the 68-feature pose-only pooled comparator (difference +0.0728, 95% CI 0.0358–0.1098) but not the full pooled LR (+0.0137, 95% CI −0.0235 to 0.0500).
+- Cycle-frequency-normalised 1D-CNN: **0.6440** (0.6086–0.6792), lower than the full-frame CNN.
+
+These temporal analyses are secondary and exploratory; the contrast p-values are unadjusted for multiplicity. The asymmetry and shoulder–pelvis descriptor tables are in Supplement S9. Aggregate outputs: `results/full_rate_temporal_metrics.csv`, `results/full_rate_temporal_pairwise.csv`, and `results/temporal_asymmetry_test.csv`.
+
 ## Interpretation notes
 
 - These estimates measure agreement with dataset screening labels; they do not establish diagnostic accuracy for radiographic scoliosis.
 - The public Scoliosis1K release provides no participant identifiers; the benchmark is sequence-level.
-- The 100-sequence pilot is a subset of the test split. Several workflows reused pilot procedures; see `Manuscript_v11.pdf` and `Supplement_v11.pdf`.
+- The 100-sequence pilot is a subset of the test split. Several workflows reused pilot procedures; see `ScoliLLM-Bench_v11_CAS.pdf` and `Supplement_v11.pdf`.
 - Test-distribution adaptation analyses (X1–X3) are reported separately from the main training-only leaderboard. In v11, X3 (Codex + DeepSeek Flash) had macro-F1 0.7139; it is not a train-only score.
 - `analysis/verify.py` independently checks the aggregate tables from the packaged data.

@@ -3,7 +3,7 @@
 \input{design}
 \hypersetup{pdftitle={ScoliLLM-Bench | Supplementary methods and results}}
 \begin{document}
-\tagline{SUPPLEMENTARY MATERIAL \quad / \quad WEN, HOU AND XIA}
+\tagline{SUPPLEMENTARY MATERIAL \quad / \quad WEN ET AL.}
 \heading{\studytitle}
 \section*{S1\quad Inputs, API records and published comparators}
 The unit of analysis is a walking sequence. The release codes \texttt{negative}, \texttt{neutral} and \texttt{positive} are denoted N, B (borderline) and P. A review flag means B or P. The dataset authors describe the middle category as borderline. No separate posture diagnosis is available for validation.
@@ -140,4 +140,24 @@ Reimplementing A1 and A5 from the saved code specification reproduced all 749 ca
 \section*{S8\quad Direct prompt templates}
 The system message for all conditions was “You are a careful screening evaluation assistant. Follow the requested output format exactly.” The following user templates preserve the wording used in the study, with line wrapping for print. The text placeholder received one feature object. Each vision request attached one grid. Exact files accompany the source.
 \input{tables/prompts}
+
+\newpage
+\section*{S9\quad Full-rate temporal baseline}
+This exploratory secondary analysis used all 300 frames of every released 17-point pose sequence (1,493 sequences). Coordinates were normalised frame by frame using the hip midpoint and shoulder--hip length, as in the primary pose representation. Seven image-plane channels were constructed: shoulder tilt (left-minus-right vertical coordinate), pelvic tilt, lateral shoulder sway, head--shoulder horizontal offset, knee height difference, ankle height difference and ankle separation. These are uncalibrated movement proxies. No heel strike, joint angle or gait event was identified.
+
+For each channel we calculated the mean absolute difference and autocorrelation at lags of 1, 3, 5, 10 and 15 frames (70 features). The shoulder--pelvic tilt pair contributed the peak absolute cross-correlation and its absolute lag within $\pm$15 frames (two features). The cycle-frequency term was the peak of the mean normalised periodogram of shoulder tilt, pelvic tilt, knee height difference and ankle height difference over 0.4--1.6 Hz. It is a pose-derived frequency proxy, not an event-labelled cadence. The full temporal-feature model combined these 73 features with the 102 pooled features. The coordinate-only pooled comparator used the means and population SDs of the 34 normalised coordinates (68 features), and the pooled comparator used the 51 mean and 51 SD features of the primary representation. A shuffled control independently permuted each sequence's 300 frames before recomputing the temporal features.
+
+Logistic regression used a training-only scaler, balanced class weights and $C=1$. We also trained a one-dimensional CNN on all 300 frames and 34 normalised coordinates (no confidence channels). The network had three one-dimensional convolution blocks (64, 128 and 128 channels; kernels 7, 5 and 3; batch normalisation and ReLU), global average pooling, dropout 0.35 and a three-class output. Five-fold stratified cross-validation was performed inside the 744 training sequences; early stopping used validation macro-F1. The five test probability vectors were averaged. The cycle-frequency CNN used a centred segment spanning eight cycles based on the pose-derived frequency, resampled to 128 frames (16 phase bins per cycle), and the same training protocol. Test labels were not used for fitting or early stopping. Seeds were 100--104 for both CNN runs.
+
+\tc{S13}{Full-rate temporal performance on the 749 test sequences}
+\input{tables/full_rate}
+\smallskip
+\noindent\footnotesize Macro-F1 intervals are 2,000 sequence-bootstrap resamples. AUC and AP use the B+P endpoint. The CV/val column is the mean training-only five-fold macro-F1 for logistic regression, or the mean validation-fold macro-F1 for the CNN. The primary pooled LR and the pose-only pooled LR reproduce the corresponding 102- and 68-feature analyses. The temporal models are exploratory and the pairwise p-values in the main text are unadjusted for multiplicity.
+
+\tc{S14}{Pose-derived asymmetry and trunk--pelvis descriptors by test reference class}
+\input{tables/temporal_asymmetry}
+\smallskip
+\noindent\footnotesize Values are medians [interquartile range] in torso-normalised image-plane units; cycle frequency is in Hz and peak lag is in frames. Descriptors were computed from all 300 frames. They are descriptive; no hypothesis tests were performed.
+
+The shoulder and pelvic tilt signals were closely coupled: the median peak absolute correlation was 0.84--0.87 across classes and the median absolute lag was 0 [0--1] frame. Positive sequences had a slightly larger mean absolute shoulder tilt (0.0345) than negative sequences (0.0285); knee and ankle height differences were similar. These descriptors are not adjusted for age, sex, camera distance or tracking quality.
 \end{document}

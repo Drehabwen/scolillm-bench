@@ -80,7 +80,7 @@
 
 \textbf{Methods.} ScoliLLM-Bench uses 744 training and 749 test sequences from Scoliosis1K. Three models received pose summaries or silhouette grids in eight conditions each. Six coding workflows fitted classifiers using training labels. We measured three-class macro-F1 and grouped borderline and positive labels for a secondary review endpoint. Individual radiographs and paired clinical tests were unavailable.
 
-\textbf{Results.} Of 17,976 direct responses, 17,948 yielded valid labels. Three-class macro-F1 ranged from 0.0977 to 0.2349 for zero-shot prompts and from 0.6399 to 0.7078 for supervised agents. Logistic regression achieved 0.7148. The highest-scoring agent differed from it by $-0.0071$ (paired 95\% CI $-0.0406$ to 0.0270). Direct binary sensitivity peaked at 0.2183. Logistic regression flagged 452 of 545 sequences marked for review and 26 of 204 negatives. Its ROC area was 0.9330 and average precision was 0.9728.
+\textbf{Results.} Of 17,976 direct responses, 17,948 yielded valid labels. Three-class macro-F1 ranged from 0.0977 to 0.2349 for zero-shot prompts and from 0.6399 to 0.7078 for supervised agents. Logistic regression achieved 0.7148. The highest-scoring agent differed from it by $-0.0071$ (paired 95\% CI $-0.0406$ to 0.0270). Direct binary sensitivity peaked at 0.2183. Logistic regression flagged 452 of 545 sequences marked for review and 26 of 204 negatives. Its ROC area was 0.9330 and average precision was 0.9728. Exploratory full-rate temporal features reached macro-F1 0.7531, versus 0.7285 for a 300-frame 1D-CNN.
 
 \textbf{Conclusion.} Direct prompts missed most sequences marked for review. No supervised agent exceeded logistic regression in observed macro-F1. These estimates measure agreement with dataset labels and cannot establish diagnostic accuracy for radiographic scoliosis.
 \end{abstract}
@@ -147,6 +147,11 @@ We drew 2,000 bootstrap samples of sequences with replacement, sharing indices f
 Using the same LR pipeline, we examined means alone, SDs alone, coordinate-only and confidence-only inputs, and two anatomical subsets. We also evaluated the archived frame intersection-over-union (IoU) summary alone and with the pose features. These analyses measure the contribution of feature groups. SD cannot isolate the effect of time ordering.
 
 The archive contained ordered grids for the test sequences only. In a separate, post hoc experiment, we used the 100 pilot labels to fit a lightweight classifier and evaluated it on the other 649 grids. We compared pooled silhouette features with differences at lags of 1, 2 and 4 sampled frames and repeated fitting after 100 within-sequence shuffles (Supplement S7). This experiment uses a different training set and does not enter the main comparisons.
+
+\subsection{Full-rate temporal baseline}
+We repeated the evaluation using all 300 frames of each released 17-point pose sequence. Coordinates were normalised as above; confidence was retained only in the 102-feature pooled comparator. Seven image-plane channels represented shoulder tilt, pelvic tilt, lateral trunk sway, head--shoulder offset, knee height asymmetry, ankle height asymmetry and ankle separation. For each channel, mean absolute lag differences and autocorrelations were calculated at lags of 1, 3, 5, 10 and 15 frames (70 features). The peak absolute shoulder--pelvic tilt cross-correlation and its absolute lag within $\pm$15 frames contributed two further features. A pose-derived dominant cycle frequency between 0.4 and 1.6 Hz was obtained from the consensus periodogram of four periodic channels. These are movement proxies; no heel strike or calibrated joint angle was estimated.
+
+We compared logistic regression on the pooled features, coordinate-only pooled features, pooled plus lag features, pooled plus lag and trunk--pelvis features, and the full 175-feature model. A shuffled-frame control repeated the latter after individually permuting each sequence's 300 frames. We also trained a one-dimensional CNN on the 34 normalised coordinates of all 300 frames, with five-fold cross-validation inside the training set and test probabilities averaged across folds. A cycle-frequency-normalised version used a centred eight-cycle segment resampled to 128 frames (16 phase bins per cycle). Both neural models used inverse-frequency class weights, early stopping on validation macro-F1 and the same 744/749 split. Test intervals and paired comparisons used sequence bootstrap and permutation methods; these temporal analyses were exploratory. Supplement S9 gives the feature, architecture and resampling details.
 
 \section{Results}
 \subsection{Coverage and denominators}
@@ -231,7 +236,20 @@ Using only the means of the 51 channels gave macro-F1 of 0.6830, compared with 0
 
 In the separate grid experiment, adding lag differences to pooled features changed macro-F1 from 0.4527 to 0.4342 (difference $-0.0185$, 95\% CI $-0.0563$ to 0.0214). Shuffling tile order before refitting yielded a median of 0.4358 across 100 repetitions. The selected lags showed no clear incremental benefit at this sampling density.
 
+\subsection{Full-rate temporal baseline}
+Table~\ref{tab:7} and Supplement S9 report the full 300-frame analyses. The pooled logistic regression reproduced 0.7148 and the coordinate-only pooled model achieved 0.6557. Adding the 70 lag features gave 0.7387 (95\% CI 0.7025--0.7707); adding the two shoulder--pelvis coupling features gave 0.7526; the full 175-feature model gave 0.7531 (95\% CI 0.7182--0.7860). Its paired difference from the 102-feature pooled model was 0.0383 (95\% CI 0.0059--0.0690; permutation $p=0.0175$). Training-only five-fold cross-validation gave a mean macro-F1 of 0.711 for the full temporal model and 0.658 for the pooled model. The shuffled-frame control achieved 0.6501.
+
+\begin{table*}[t]
+\centering
+\caption{Full-rate temporal baseline on 749 test sequences}\label{tab:7}
+\input{tables/temporal}
+\note{Pooled LR is the 102-feature v11 comparator; the pose-only comparator uses 68 coordinate means and SDs. The temporal model adds 70 lag features, two shoulder--pelvis cross-correlation features and cycle frequency. The shuffling control permutes frames independently within each sequence. The 1D-CNN uses 34 normalised coordinates; the cycle-frequency CNN uses a centred eight-cycle segment resampled to 128 frames. Macro-F1 intervals are sequence-bootstrap 95\% CIs. AUC and AP use the B+P endpoint.}
+\end{table*}
+
+The 300-frame coordinate-only 1D-CNN achieved 0.7285 (95\% CI 0.6914--0.7625), above the pose-only pooled comparator (difference 0.0728, 95\% CI 0.0358--0.1098; permutation $p=0.0003$) but not above the full pooled logistic regression (difference 0.0137, 95\% CI $-0.0235$ to 0.0500; $p=0.4490$). Its five validation folds had a mean macro-F1 of 0.711 (SD 0.048). The cycle-frequency-normalised CNN achieved 0.6440, lower than the full-frame CNN (difference $-0.0845$, 95\% CI $-0.1165$ to $-0.0487$; $p=0.0001$). The exploratory temporal contrasts were not adjusted for multiplicity.
+
 \section{Discussion}
+
 \subsection{What the benchmark measures}
 A high specificity can arise from almost never flagging a sequence. The extreme case was a prompt that flagged one of 749 sequences. Similarly, the high observed PPV of supervised methods partly reflects the enrichment of the test split. In practice, a service would need to specify the relative costs of missed findings and unnecessary review, then validate a locked decision rule in its intended population.
 
@@ -246,7 +264,7 @@ The later pose study reported macro-F1 of 0.754 for silhouette ScoNet-MT and 0.8
 \subsection{Biomechanical interpretation and generalizability}
 Means and SDs retain typical alignment and excursion but lose synchrony. Similar shoulder and pelvic SDs could arise during in-phase or alternating movement. Confidence-only performance raises the possibility that viewpoint, clothing, occlusion or tracking quality helped predict labels. It does not identify which mechanism was responsible. The negative group was older on average than the positive group in the source study (15.5 versus 14.3 years) \cite{zhou}. Individual covariates were unavailable for adjustment.
 
-At approximately 15 frames/s, the sampled silhouettes are separated by about 1.3 seconds. They cannot reliably identify heel strikes or resolve the timing of trunk and pelvic motion. A full-rate analysis should estimate event reliability, align strides, test left--right asymmetry and phase relationships, and compare ordered, time-shuffled and pooled inputs on participant-disjoint splits. The present sparse analysis cannot establish whether a full-rate model would help.
+The full-rate analysis provided a direct test of whether order added information at this sampling density. A 300-frame coordinate-only CNN exceeded the pose-only pooled comparator (0.6557 to 0.7285), and adding temporal and trunk--pelvis features to the pooled representation gave 0.7531 versus 0.7148. However, the 300-frame CNN did not exceed the full pooled logistic regression (difference 0.0137, 95\% CI $-0.0217$ to 0.0485), and cycle-frequency normalisation reduced CNN performance to 0.6440. Temporal and coupling features therefore carried some signal, but these image-plane proxies did not establish a full biomechanical model. The approximately 15 frames/s sampling still prevents reliable heel-strike detection or calibrated joint-angle analysis; a dedicated gait-laboratory study should estimate event reliability, align strides and test asymmetry and phase on participant-disjoint splits.
 
 \subsection{Limits of clinical interpretation}
 This single-school evaluation has neither independent radiographic adjudication nor paired clinical comparator records. More sequences per positive participant may overweight some individuals. Scores are conditional on one split and one recorded run per condition. Three direct model identifiers are a limited sample, and hosted snapshots could not be independently authenticated. Protocol differences include fitting, tools, features and label access. Their performance gap cannot isolate a causal effect of agent use.
@@ -254,7 +272,7 @@ This single-school evaluation has neither independent radiographic adjudication 
 A prospective evaluation should involve spine surgery and radiology across independent sites. Readers should be blinded to model outputs, with separate recording of the forward bend test, trunk rotation and clinically indicated standing radiographs. The design should address partial verification, reader disagreement, participant clustering, calibration and external validation \cite{stard,tripod,risk,cal,decide}. Clinical utility and safety remain untested.
 
 \section{Conclusion}
-In this sequence-level benchmark, direct prompts rarely recovered positive labels. Supervised coding agents approached the performance of a fixed logistic model. The reference is a screening category. Evidence of diagnostic accuracy or patient benefit requires a different study.
+In this sequence-level benchmark, direct prompts rarely recovered positive labels. Supervised coding agents approached the performance of a fixed logistic model. Temporal and trunk--pelvis features gave an exploratory improvement over pooled summaries, but cycle-frequency normalisation did not and the finding requires external confirmation. The reference is a screening category. Evidence of diagnostic accuracy or patient benefit requires a different study.
 
 \section*{Declarations}
 \subsection*{Ethics and data provenance}

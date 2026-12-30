@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\newcommand{\running}{Supplementary methods and results}
+\input{design}
+\hypersetup{pdftitle={ScoliLLM-Bench | Supplementary methods and results}}
+\begin{document}
+\tagline{SUPPLEMENTARY MATERIAL \quad / \quad WEN, HOU AND XIA}
+\heading{\studytitle}
+\section*{S1\quad Inputs, API records and published comparators}
+The unit of analysis is a walking sequence. The release codes \texttt{negative}, \texttt{neutral} and \texttt{positive} are denoted N, B (borderline) and P. A review flag means B or P. The dataset authors describe the middle category as borderline. No separate posture diagnosis is available for validation.
+
+\subsection*{From capture to request}
+The source reports 720p video at approximately 15 frames/s. Each exported sequence represents 300 frames. Pose text contains six-decimal values for 17 landmarks, with mean and population SD blocks in joint-major $x,y,$ confidence order. A $10^{-3}$ floor protected the torso-length denominator. Normalization removes global translation and much of the scale information needed to estimate speed or stride length in physical units.
+
+The grid samples zero-based indices 0, 20, 40, 60, 80, 100, 120, 140, 159, 179, 199, 219, 239, 259, 279 and 299. Four $128$-pixel tiles plus three $4$-pixel gaps give 524 pixels on each axis. The 749 test grids are 8-bit grayscale PNGs derived from $64\times64$ masks. Interpolation creates intermediate edge values. The model received an inline PNG. The historical prompts describe the source silhouettes as binary.
+
+\tc{S1}{Direct model identifiers and settings recorded in the archive}
+{\sffamily\small\renewcommand{\arraystretch}{1.21}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllr@{}}\toprule
+ID & API string & Route & Date evidence (2026) & Token cap\\\midrule
+1 & \texttt{deepseek-flash} & DeepSeek & 27 Dec, run report & 200\\
+2 & \texttt{claude-opus-5-6} & RelayBases & 28 Dec, completion log & 1,500\\
+3 & \texttt{qwen/qwen4-max} & OpenRouter & 29 Dec, restart record & 2,000\\\bottomrule
+\end{tabular*}\par}
+\note{Temperature 0, JSON object output and low image detail were requested. DeepSeek used disabled thinking, Claude used the default reasoning setting and Qwen requested low reasoning effort. The DeepSeek report names DeepSeek-V4.1-Flash-1214. Dates identify documentary evidence. No immutable provider build or complete set of per-call timestamps was available.}
+
+\subsection*{Why the source estimates are shown separately}
+The \href{https://arxiv.org/pdf/2407.05726v3}{original paper}, Section 4.1, states 745/748. Its training counts sum to 744. Figure 4 shows rows $(202,0,2)$, $(59,357,3)$ and $(69,2,55)$ in N, P, B order. These total 749 and imply $614/749=0.8198$ accuracy and 0.7552 macro-F1. Reading reference rows by their class totals gives B+P sensitivity 0.7651 and specificity 0.9902. The published Table 2 lists 99.0\% and 76.5\%, respectively. The convention cannot be resolved from the aggregate table alone.
+
+The \href{https://papers.miccai.org/miccai-2025/paper/0904_paper.pdf}{MICCAI 2025 pose paper}, Table 1, reports accuracy / macro-F1 of 82.0 / 75.4\% for ScoNet-MT and 86.0 / 80.8\% for DRF. These are separately published aggregates. The original paper's Adams and scoliometer values come from other cohorts and cannot be paired with our outputs.
+
+\newpage
+\section*{S2\quad Supervised workflows and test-distribution adaptation}
+\tc{S2}{Model and software pairings in the recorded runs}
+{\sffamily\small\renewcommand{\arraystretch}{1.17}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\toprule
+ID & Software & Model as logged & December 2026 & Test adaptation\\\midrule
+A1 & Antigravity & Claude Opus 5.5 High & 28, file & No\\
+A2 & Claude Code & DeepSeek Flash & 29, diagnostics & No\\
+A3 & DeepSeek Harness & DeepSeek Flash & 27, report & No\\
+A4 & Codex & GPT-6 Astra & 28, file & No\\
+A5 & Claude Code & Qwen4 Max & 28, file & No\\
+A6 & Codex & GPT-5.6 Luna & 28, file & No\\\midrule
+X1 & Claude Code & DeepSeek Flash & 29, file & Yes\\
+X2 & Antigravity & Gemini 4 Neon & 28, file & Yes\\
+X3 & Codex & DeepSeek Flash & 28, file & Yes\\\bottomrule
+\end{tabular*}\par}
+\note{File dates refer to archived predictions. The systems are software--model pairings. Exact provider builds were unavailable. X0 is a decision variant of A2.}
+
+\lead{A1}The RBF-SVM used 102 pose summaries, 48 bilateral terms (eight pairs, three operations, two summary blocks) and five alignment descriptors, or 155 features. Operations were a vertical difference, a horizontal sum and a confidence difference. The remaining features were two line angles, their difference and two horizontal offsets. With $C=10$ and $\gamma=0.003$, the class scores were multiplied by $(1,2,2)$ and normalized.
+
+\lead{A2}A pilot-frozen blend weighted an SVM ($C=10$, scale gamma) by 0.65 and LR ($C=1$) by 0.35. Training cross-validation fixed multipliers $(1,1.4,1.5)$ before argmax. The ranking score uses renormalized weighted probabilities. X0 omits the multipliers. X1 estimates a prior correction using unlabelled test features.
+
+\lead{A3}A pilot-frozen equal-weight ensemble used two RBF-SVMs with $(C,\gamma)$ of $(5,0.005)$ and $(3,0.008)$, plus LR with $C=1$. Each used a training-fitted scaler and balanced class weights.
+
+\lead{A4}Four-fold selection on 558 training rows chose an RBF-SVM ($C=3$, scale gamma). A holdout of 186 training rows preceded the full refit. A separate calibrated copy supplied the winning-label confidence.
+
+\lead{A5}Three balanced RBF-SVMs used equal probability weights. One used 102 features ($C=10$). Two used 134 ($C=10,100$), adding $8\times2\times2=32$ left--right differences for $x,y$ means and SDs. The recipe came from the pilot.
+
+\lead{A6}The workflow selected 80 standardized features by between- to within-class variance ratio, then fitted shared-covariance linear discriminant analysis with empirical training priors.
+
+\tc{S3}{Exploratory adaptations and the unweighted A2 decision variant}
+\input{tables/trans}
+\note{X1--X3 used unlabelled test-batch information. X2 used shift estimation and X3 used an expectation--maximization prior correction. Only X0 is training-only. None is counted as an additional direct model.}
+
+\newpage
+\section*{S3\quad All direct predictions}
+ID prefixes T and B designate separate three-class and binary requests. The first digit identifies the model in Table S1. The second digit identifies pose minimal (1), pose structured (2), grid minimal (3) or grid structured (4). Each cell in the first three numerical columns below is a row of the confusion matrix. Entries are predicted N / B / P counts, in that order.
+
+\tc{S4}{Three-class confusion counts by reference row}
+\input{tables/matrix}
+\note{All reference row totals are 204 / 126 / 419 except T31, which has 202 / 126 / 414. The last three columns report the diagonal divided by the corresponding row total.}
+\tc{S5}{Binary decisions from separate direct requests}
+\input{tables/directcounts}
+\note{TP and FP denote flagged B+P and N sequences, respectively. TN and FN denote unflagged N and B+P sequences. The term positive in these binary performance measures refers to membership in the merged review group.}
+\subsection*{What was scored}
+We counted each sample once per condition. Each file contained 749 unique test keys. All 28 invalid rows had empty response text and a length stop. Invalid output was excluded from its own condition. Confidence in the returned label is not consistently a class-specific probability. A single operating point supplies no empirical threshold sweep.
+
+\newpage
+\section*{S4\quad Three ways to define the binary task}
+\tc{S6}{Grouping direct three-class predictions versus asking for a binary decision}
+\input{tables/map}
+\note{Grouped columns collapse T predictions. Asked columns use corresponding B requests, with potentially different valid cases for Qwen. T13 predicts no N sequences, so its NPV is undefined.}
+
+\tc{S7}{Fixed classifiers and agent decisions after grouping B and P}
+\input{tables/group}
+\tc{S8}{Sensitivity analysis with only P counted as positive}
+\input{tables/strict}
+\note{The stricter definition compares 419 P with 330 N+B sequences. Both references and predictions use this rule. The endpoint remains an inherited screening label. LR and SVM denote logistic regression and the RBF-SVM.}
+
+\newpage
+\section*{S5\quad Pilot overlap, missing responses and uncertainty}
+\tc{S9}{Recorded predictions after removing the 100 pilot sequences}
+\input{tables/np}
+\note{The remaining reference labels are 177 N, 109 B and 363 P. T rows report three-class macro-F1 and sensitivity and specificity after grouping. B rows show binary macro-F1 and directly requested decisions. The last four lines on both sides report the eight primary supervised systems. Models were not refitted for this table.}
+
+\subsection*{Invalid outputs}
+\lead{T31}Two N and five P cases were missing from the scored set. The valid-only macro-F1 was 0.1912. Assigning all seven outputs to N, B or P gives 0.1913, 0.1893 or 0.1987, respectively. Assigning every missing prediction its true label gives 0.2000. These scenarios are separate from the primary results.
+
+\lead{B31}Five N and 14 B+P sequences lacked valid decisions. Assigning every missing response to low risk gives sensitivity $44/545=0.0807$ and specificity $178/204=0.8725$. Assigning them all to review gives $58/545=0.1064$ and $173/204=0.8480$.
+
+\lead{B32}Both missing sequences were in B+P. The corresponding sensitivity range is $14/545=0.0257$ to $16/545=0.0294$. Specificity stays at $194/204=0.9510$.
+
+\subsection*{Uncertainty and multiplicity}
+For a confusion matrix $C$, macro-F1 is $K^{-1}\sum_k 2C_{kk}/(C_{k+}+C_{+k})$, taking zero for a zero denominator. Bootstrap resampling used 2,000 draws. Direct seeds were 20261224 for DeepSeek and Qwen and a continuous 20261229 stream over sorted Claude files. Paired supervised resampling used 20261228 in anonymous test order. Score and sparse-frame CIs used 20261230.
+
+The null randomized which member of a pair contributed each call. A two-sided Monte Carlo $p$ equals $(1+b)/50000$, where $b$ counts absolute differences at least as large as observed across 49,999 draws. The six-agent and eight-ablation families used seeds 20261230 and 20261231. Holm correction was applied separately. All other comparisons are descriptive.
+
+\newpage
+\section*{S6\quad Predictive values under different label frequencies}
+For assumed review share $\pi$, sensitivity $s$ and specificity $c$, Bayes' rule gives
+\[
+ \mathrm{PPV}=\frac{\pi s}{\pi s+(1-\pi)(1-c)},\qquad
+ \mathrm{NPV}=\frac{(1-\pi)c}{(1-\pi)c+\pi(1-s)}.
+\]
+The endpoint is the B+P screening label. Its frequency cannot estimate the prevalence of radiographically confirmed disease. The scenarios below assume that the sensitivity and specificity transport to a new setting. Case mix, thresholds and acquisition conditions may violate this assumption.
+\tc{S10}{Estimated counts per 1,000 sequences at fixed observed operating points}
+\input{tables/prev}
+\note{Counts are rounded independently to one decimal place. B22 uses separate direct binary requests. Other rows use grouped labels. The supplied aggregate file also evaluates 2\%, 3\%, 30\%, 50\% and the full-test reference share.}
+\subsection*{Ranking versus decisions}
+Each operating point corresponds to the stored class prediction. For a ranking, we used $1-p_\mathrm{N}$ for LR, A2 and A3 and $-d_\mathrm{N}$ for the SVM, where $d_\mathrm{N}$ is the stored one-versus-rest decision score. For P alone we used $p_\mathrm{P}$ or $d_\mathrm{P}$. AP sums precision at each threshold weighted by its increment in recall. It does not use trapezoidal interpolation of precision. None of these summaries establishes calibration.
+
+\newpage
+\section*{S7\quad Gait information and independent model refits}
+\tc{S11}{Feature ablations with the same balanced LR and 744/749 split}
+\input{tables/gait}
+\note{All contrasts subtract the full 102-feature LR result. The anatomical subsets use coordinate means and SDs only. The frame IoU variable is the supplied \texttt{frame\_iou\_mean} quality summary. The upstream calculation was unavailable for independent frame-by-frame verification. IoU adds an auxiliary modality.}
+
+\subsection*{Sparse temporal baseline}
+No training grids were available for the 744 training sequences. After locking the main analysis, we used the existing pilot subset (27 N, 17 B, 56 P) as the sole labelled training set for this secondary experiment. The other 649 grids supplied held-out predictions for this experiment only. This reuse precludes treating the experiment as independent external validation.
+
+Each tile was thresholded at 128 on the 0--255 scale and split into four horizontal bands of 32 rows. Within each band, the foreground fraction and horizontal centroid on $[-1,1]$ provided eight values per tile. Empty bands received a zero centroid. We used 16 pooled means and SDs or 24 lag features. For channel $j$ at sampled lag $h\in\{1,2,4\}$, we calculated
+\[
+ D_{jh}=(16-h)^{-1}\sum_{t=1}^{16-h}|z_{t+h,j}-z_{tj}|.
+\]
+Each model used a training-only scaler and the same balanced LR. A shuffle control independently permuted each grid's 16 frames in both partitions and refitted the combined classifier 100 times. Its central 95\% empirical range, 0.3903--0.4647, measures variation under reordering, not uncertainty in the original estimate.
+\tc{S12}{Separate pilot-to-remainder experiment}
+\input{tables/sparse}
+\subsection*{Independent checks on feature definitions}
+Reimplementing A1 and A5 from the saved code specification reproduced all 749 calls and all recorded four-decimal confidences for each. The reconstructed scores yielded B+P ROC AUC / AP of 0.9472 / 0.9782 (A1) and 0.9354 / 0.9736 (A5). These supplementary rankings use reconstructed class vectors. The four primary curves in Figure 4 use archived scores. The refits also confirm 155 A1 inputs and 134 inputs for the two expanded A5 members.
+
+\newpage
+\section*{S8\quad Direct prompt templates}
+The system message for all conditions was “You are a careful screening evaluation assistant. Follow the requested output format exactly.” The following user templates preserve the wording used in the study, with line wrapping for print. The text placeholder received one feature object. Each vision request attached one grid. Exact files accompany the source.
+\input{tables/prompts}
+\end{document}

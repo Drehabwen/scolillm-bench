@@ -1,105 +1,87 @@
-# ScoliLLM-Bench
+# Gait-based scoliosis screening with language models and supervised coding agents
 
-Code for **ScoliLLM-Bench: Benchmarking Large Language Models and Agents for Gait-Based Scoliosis Screening**.
+**ScoliLLM-Bench v11 · 30 December 2026**
 
-ScoliLLM-Bench is a benchmark for evaluating general-purpose LLMs, vision-language models, and tool-using agents on gait-based scoliosis screening. It is built on the **Scoliosis1K** pose and silhouette release and treats each walking sequence as one example.
+ScoliLLM-Bench is a benchmark for evaluating how well zero-shot language models and supervised coding agents recover scoliosis screening labels from walking sequences. It uses the **Scoliosis1K** pose and silhouette release, with 744 training and 749 test sequences.
 
-> **Data are not included in this repository.** Scoliosis1K is governed by its own [Dataset Release Agreement](https://zhouzi180.github.io/Scoliosis1K/static/resources/Scoliosis1k_release_agreement.pdf). The repository contains code, prompt templates, and aggregate result tables. It does not redistribute features, silhouettes, sample-level manifests, predictions, or token mappings.
+> **Data are not included in this repository.** Scoliosis1K is governed by its own [Dataset Release Agreement](https://zhouzi180.github.io/Scoliosis1K/static/resources/Scoliosis1k_release_agreement.pdf). The repository contains code, prompt templates, aggregate result tables, and the v11 manuscript source. It does not redistribute pose features, silhouettes, sample-level manifests, per-sample predictions, linkage keys, or provider caches.
 
-## Benchmark design
+## What is in v11
 
-- **Data:** Scoliosis1K; 1,493 sequences (800 negative, 200 neutral, 493 positive).
-- **Official split:** 744 training / 749 test sequences.
-- **Unit:** sequence-level. The public release provides no participant identifiers.
-- **Three-class task:** predict `negative`, `neutral`, or `positive`.
-- **Screening task:** predict `low_risk` (negative) versus `suspicious` (neutral or positive).
-- **Direct input tracks:**
-  - `feature_text`: 102 pose features (17 COCO keypoints × x/y/confidence; 51 temporal means + 51 temporal standard deviations).
-  - `vision`: 16 evenly spaced silhouettes arranged in a 4×4 contact sheet.
-- **Prompt styles:** `minimal` and `structured`.
-- **Direct conditions:** 2 tasks × 2 tracks × 2 prompts = 8 conditions per model.
-- **Agentic protocol:** the agent receives labeled training data and unlabeled test files, can write and run Python, and must derive fitting and decisions from the training set only. The main leaderboard is train-only; transductive analyses are reported separately.
+- Three zero-shot models (DeepSeek Flash, Claude Opus 5.6, Qwen4 Max) × 2 tasks × 2 input formats × 2 prompts = 24 direct conditions.
+- Six supervised coding workflows on the pose-summary track.
+- Main analysis uses sequence-level labels: **N** = negative (low risk), **B** = borderline (the release stores this code as `neutral`), **P** = positive. The secondary review endpoint is **B+P** versus N.
+- Paired permutation tests with Holm correction, ROC/PR analyses, predictive values under prevalence scenarios, feature ablations, and a separate sparse-silhouette experiment.
+- The paper studies agreement with dataset screening labels. It cannot establish diagnostic accuracy for radiographic scoliosis.
 
 ## Repository layout
 
 ```text
-code/       Core benchmark and evaluation scripts
-  prompts/  The 8 frozen direct prompt templates (same as top-level prompts/)
-prompts/    Prompt templates for browsing
-results/    Aggregate result tables only (no sample-level rows)
-docs/       Results snapshot and protocol notes
-README.md
+Manuscript.tex / Manuscript_v11.pdf    v11 main manuscript source and compiled PDF
+Supplement.tex / Supplement_v11.pdf    v11 supplementary material
+design.tex, references.bib, tables/, figures/
+code/        Core benchmark builders and direct/agentic runners
+analysis/    v11 audit, verification, table, prompt, figure and future-analysis code
+results/     v11 aggregate CSVs only (confusion counts, summaries, curves; no sample rows)
+prompts/     The eight original direct prompt templates
+docs/        Results snapshot
 DATA_ACCESS.md
-LICENSE
 CITATION.cff
 requirements.txt
 ```
 
-## Results snapshot (29 Dec 2026)
+## Results snapshot
 
-Best three-class macro-F1 per direct model (full 749 test sequences):
+From the v11 abstract and aggregate tables:
 
-| Model | Best macro-F1 | Best condition |
-|---|---:|---|
-| Claude Opus 5.6 | 0.2349 | pose, minimal prompt |
-| DeepSeek Flash | 0.2245 | pose, minimal prompt |
-| Qwen4 Max | 0.2046 | pose, structured prompt |
-| Logistic regression | 0.7148 | reference baseline |
-| RBF-SVM | 0.6991 | reference baseline |
+- 17,976 direct responses; **17,948 valid labels** (28 failures in pose-input conditions).
+- Three-class macro-F1: **0.0977–0.2349** for zero-shot prompts and **0.6399–0.7078** for supervised agents.
+- Logistic regression: **0.7148**; RBF-SVM: **0.6991**.
+- Highest-scoring supervised agent differed from logistic regression by **−0.0071** (paired 95% CI −0.0406 to 0.0270). No agent exceeded LR in observed macro-F1.
+- Direct binary screening sensitivity peaked at **0.2183**.
 
-Across the six main train-only agent systems, macro-F1 ranged from **0.6399 to 0.7078**. The best system was Antigravity + Claude Opus 5.5 High (0.7078; 95% CI 0.6714–0.7432). See [`docs/RESULTS.md`](docs/RESULTS.md) and the aggregate CSVs in `results/`.
+See `Manuscript_v11.pdf`, `Supplement_v11.pdf`, `docs/RESULTS.md`, and `results/` for the full tables and definitions. The aggregate CSVs include the corrected v11 reanalysis and audit checks.
 
-## Reproducing experiments
+## Reproduce the aggregate checks
 
-The scripts treat their own directory (`code/`) as the project root. After obtaining authorized Scoliosis1K access:
+```bash
+python -m pip install -r requirements.txt
+python analysis/verify.py
+python analysis/tables.py
+python analysis/prompts.py
+python analysis/figures.py
+```
 
-1. Install Python dependencies:
+`verify.py` is the public self-check: it recalculates performance from 49 confusion matrices, reproduces paired swap tests with Holm correction, verifies ROC/AP from threshold coordinates, and evaluates predictive-value scenarios. Exact sequence-bootstrap replication and model refits require the authorized author archive.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+`python analysis/audit.py <author_archive>` is the optional full local verification path for authors who have the authorized archive. Do not upload that archive or its sample-level contents.
 
-2. Copy `code/config.example.json` to `code/config.json` and set local paths to the pose release, silhouette release, and split files.
+## Build the paper
 
-3. Build the manifest, pose features, benchmark requests, and baseline predictions, for example:
+The v11 manuscript uses an editable single-column research layout. From the repository root, with XeLaTeX and Biber installed (the authors' release notes specify TeX Live 2026):
 
-   ```bash
-   python code/build_manifest.py
-   python code/features.py --force
-   python code/run_baselines.py
-   ```
+```bash
+xelatex Manuscript.tex
+biber Manuscript
+xelatex Manuscript.tex
+xelatex Manuscript.tex
+xelatex Supplement.tex
+xelatex Supplement.tex
+```
 
-4. For each experiment, keep dataset-derived files under `code/benchmark/` and `code/outputs/` locally. These paths are intentionally ignored by git and are not part of this repository.
+The paper uses tables and vector figures included under `tables/` and `figures/`.
 
-Core entry points:
+## Data access and licensing
 
-| File | Purpose |
-|---|---|
-| `code/build_manifest.py`, `code/build_benchmark_manifest.py` | Build sequence manifest and frozen benchmark metadata |
-| `code/features.py` | Compute the 102-dimensional pose features |
-| `code/build_requests.py` | Build the 8 frozen direct request files |
-| `code/export_benchmark_inputs.py` | Export feature and silhouette inputs |
-| `code/run_llm.py` | OpenAI-compatible direct request runner with cache and JSON parsing |
-| `code/run_baselines.py` | Logistic and RBF-SVM baselines |
-| `code/evaluate.py`, `code/score_predictions.py` | Metrics, bootstrap CIs, and scoring |
-| `code/validate_benchmark.py` | Consistency checks |
-| `code/check_sample_id_leakage.py` | Audit of the original numeric-ID artifact in Scoliosis1K |
-| `code/prepare_agentic_pilot_anon.py`, `code/prepare_agentic_test_anon.py` | Build de-identified agent task directories |
-| `code/run_claude_code_deepseek.ps1` | Reference PowerShell adapter for Claude Code CLI with a DeepSeek endpoint (replace placeholder key path with your own secret store) |
-
-## Data access and redistribution
-
-To use Scoliosis1K, obtain it from the official project page and complete its release procedure:
+Obtain Scoliosis1K from the official source and complete its release procedure:
 
 - https://zhouzi180.github.io/Scoliosis1K/
 - https://zhouzi180.github.io/Scoliosis1K/static/resources/Scoliosis1k_release_agreement.pdf
 
-The agreement restricts redistribution, copying, dissemination, and modification of the dataset without prior written approval from the dataset administrator. Do not use this repository to redistribute dataset content. See [`DATA_ACCESS.md`](DATA_ACCESS.md).
+The agreement restricts redistribution, copying, dissemination, and modification of the dataset without prior written approval. Derived features, sample-level predictions and keyed task files may also be subject to these terms. See `DATA_ACCESS.md`.
 
-## License and citation
+The code and documentation authored for ScoliLLM-Bench are released under the **MIT License**. This does not cover any Scoliosis1K data or third-party material.
 
-The code in this repository is released under the MIT License (see `LICENSE`). This license does not cover Scoliosis1K data; the dataset terms govern any use of the data. Citation metadata is in `CITATION.cff`; cite the ScoliLLM-Bench paper and the Scoliosis1K papers when using this work.
+## Citation and status
 
-## Status
-
-Research benchmark code. The paper is in preparation; this repository will be updated with a preprint/DOI when available.
+`CITATION.cff` contains authors and dataset references. This is the v11 research code/data release; the manuscript is in preparation. The benchmark is sequence-level because the public Scoliosis1K release provides no participant identifiers.

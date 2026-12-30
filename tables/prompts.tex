@@ -1,0 +1,183 @@
+\subsection*{Binary / minimal / pose}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02]
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The input is a 102-dimensional feature vector derived from 300 frames of 17 body
+keypoints. The first 51 values are temporal means and the next 51 are temporal standard
+deviations. For each block, features are ordered by 17 joints, and within each joint by
+x, y, confidence. Coordinates are hip-centred and divided by the per-frame torso length;
+confidence is in [0,1].
+
+Assign one screening category: low_risk or suspicious. suspicious is the combined
+category for neutral or positive on the three-class screening scale; low_risk
+corresponds to negative.
+
+Use only the measurement data provided. Return only a JSON object:
+{"label": "low_risk|suspicious", "confidence": 0.0}
+
+confidence must be between 0 and 1. Do not output anything before or after the JSON
+object.
+
+INPUT_JSON:
+{{INPUT_JSON}}
+\end{Verbatim}
+\subsection*{Binary / minimal / silhouette grid}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02]
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The image is a 4x4 contact sheet of 16 evenly spaced silhouette frames from a 300-frame
+walking sequence. Frames are in row-major order: top-left is the first frame,
+bottom-right is the last. Each tile is a white-on-black binary silhouette.
+
+Assign one screening category: low_risk or suspicious. suspicious is the combined
+category for neutral or positive on the three-class screening scale; low_risk
+corresponds to negative.
+
+Use only the visual data provided. Return only a JSON object:
+{"label": "low_risk|suspicious", "confidence": 0.0}
+
+confidence must be between 0 and 1. Do not output anything before or after the JSON
+object.
+\end{Verbatim}
+\newpage
+\subsection*{Binary / structured / pose}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02]
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The input is a 102-dimensional feature vector derived from 300 frames of 17 body
+keypoints. The first 51 values are temporal means (average posture/confidence over
+time); the next 51 are temporal standard deviations (how much each coordinate fluctuates
+over time). For each block, features are ordered by 17 joints, and within each joint by
+x, y, confidence. Coordinates are hip-centred and divided by the per-frame torso length;
+confidence is in [0,1].
+
+Assign one screening category:
+- low_risk: corresponds to the negative three-class category;
+- suspicious: the combined category for the neutral or positive three-class categories.
+
+This is a screening benchmark, not a clinical diagnosis. Use only the data provided; do
+not rely on outside assumptions about prevalence or identity.
+
+Return only one JSON object:
+{"label": "low_risk|suspicious", "confidence": 0.0, "brief_reason": "one short
+sentence"}
+
+confidence must be between 0 and 1. The brief_reason must be under 25 words. Do not
+output anything before or after the JSON object.
+
+INPUT_JSON:
+{{INPUT_JSON}}
+\end{Verbatim}
+\subsection*{Binary / structured / silhouette grid}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02]
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The image is a 4x4 contact sheet of 16 evenly spaced silhouette frames from a 300-frame
+walking sequence. Frames are in row-major order: top-left is the first frame,
+bottom-right is the last. Each tile is a white-on-black binary silhouette.
+
+Assign one screening category:
+- low_risk: corresponds to the negative three-class category;
+- suspicious: the combined category for the neutral or positive three-class categories.
+
+This is a screening benchmark, not a clinical diagnosis. Use only the visual data
+provided; do not rely on outside assumptions about prevalence or identity.
+
+Return only one JSON object:
+{"label": "low_risk|suspicious", "confidence": 0.0, "brief_reason": "one short
+sentence"}
+
+confidence must be between 0 and 1. The brief_reason must be under 25 words. Do not
+output anything before or after the JSON object.
+\end{Verbatim}
+\newpage
+\subsection*{Three-class / minimal / pose}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02]
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The input is a 102-dimensional feature vector derived from 300 frames of 17 body
+keypoints. The first 51 values are temporal means and the next 51 are temporal standard
+deviations. For each block, features are ordered by 17 joints, and within each joint by
+x, y, confidence. Coordinates are hip-centred and divided by the per-frame torso length;
+confidence is in [0,1].
+
+Classify this sequence into exactly one of: negative, neutral, positive.
+
+Use only the measurement data provided. Return only a JSON object with this schema:
+{"label": "negative|neutral|positive", "confidence": 0.0}
+
+Before the JSON, prefix the JSON with nothing. confidence should be a number between 0
+and 1.
+
+INPUT_JSON:
+{{INPUT_JSON}}
+\end{Verbatim}
+\subsection*{Three-class / minimal / silhouette grid}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02]
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The image is a 4x4 contact sheet of 16 evenly spaced silhouette frames from a 300-frame
+walking sequence. Frames are in row-major order: top-left is the first frame,
+bottom-right is the last. Each tile is a white-on-black binary silhouette.
+
+Classify this sequence into exactly one of: negative, neutral, positive.
+
+Use only the visual data provided. Return only a JSON object with this schema:
+{"label": "negative|neutral|positive", "confidence": 0.0}
+
+confidence should be a number between 0 and 1. Do not output anything before or after
+the JSON object.
+\end{Verbatim}
+\newpage
+\subsection*{Three-class / structured / pose}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02]
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The input is a 102-dimensional feature vector derived from 300 frames of 17 body
+keypoints. The first 51 values are temporal means (average posture/confidence over
+time); the next 51 are temporal standard deviations (how much each coordinate fluctuates
+over time). For each block, features are ordered by 17 joints, and within each joint by
+x, y, confidence. Coordinates are hip-centred and divided by the per-frame torso length;
+confidence is in [0,1].
+
+Three ordinal screening categories are used:
+- negative: no evidence of increased screening suspicion;
+- neutral: an intermediate or uncertain screening category;
+- positive: the highest screening-suspicion category.
+
+These are screening categories, not a clinical diagnosis. Use only the data provided; do
+not rely on outside assumptions about prevalence or identity.
+
+Return only one JSON object:
+{"label": "negative|neutral|positive", "confidence": 0.0, "brief_reason": "one short
+sentence"}
+
+confidence must be between 0 and 1. The brief_reason must be under 25 words. Do not
+output anything before or after the JSON object.
+
+INPUT_JSON:
+{{INPUT_JSON}}
+\end{Verbatim}
+\subsection*{Three-class / structured / silhouette grid}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02]
+You are evaluating one gait sequence for adolescent scoliosis screening.
+
+The image is a 4x4 contact sheet of 16 evenly spaced silhouette frames from a 300-frame
+walking sequence. Frames are in row-major order: top-left is the first frame,
+bottom-right is the last. Each tile is a white-on-black binary silhouette.
+
+Three ordinal screening categories are used:
+- negative: no evidence of increased screening suspicion;
+- neutral: an intermediate or uncertain screening category;
+- positive: the highest screening-suspicion category.
+
+These are screening categories, not a clinical diagnosis. Use only the visual data
+provided; do not rely on outside assumptions about prevalence or identity.
+
+Return only one JSON object:
+{"label": "negative|neutral|positive", "confidence": 0.0, "brief_reason": "one short
+sentence"}
+
+confidence must be between 0 and 1. The brief_reason must be under 25 words. Do not
+output anything before or after the JSON object.
+\end{Verbatim}

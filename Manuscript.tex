@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\newcommand{\running}{Original research\enspace / \enspace Wen, Hou and Xia}
+\input{design}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,maxbibnames=3,minbibnames=3,doi=true,isbn=false]{biblatex}
+\addbibresource{references.bib}
+\renewcommand*{\bibfont}{\fontsize{9.6}{11.4}\selectfont}
+\setlength\bibitemsep{3.6pt}
+\hypersetup{pdftitle={Gait-based scoliosis screening with language models and supervised coding agents}}
+\begin{document}
+\tagline{ORIGINAL RESEARCH \quad / \quad SCOLILLM-BENCH}
+\heading{\studytitle}
+{\sffamily\large Changhui Wen\textsuperscript{1}\quad Jianpeng Hou\textsuperscript{2,3,*}\quad Jun Xia\textsuperscript{4,*}\par}
+\note{\textsuperscript{1} Second Clinical Medical College, Heilongjiang University of Chinese Medicine, Harbin, China\\
+\textsuperscript{2} School of Athletic Performance, Shanghai University of Sport, Shanghai, China\\
+\textsuperscript{3} Department of Physical Education, Heilongjiang University of Chinese Medicine, Harbin, China\\
+\textsuperscript{4} School of Exercise and Health, Shanghai University of Sport, Shanghai, China\\
+* Correspondence to Jianpeng Hou (\href{mailto:13251513888@163.com}{13251513888@163.com}) and Jun Xia (\href{mailto:xiajun01@sus.edu.cn}{xiajun01@sus.edu.cn}).}
+\section*{Abstract}
+\lead{Objective}To assess how well zero-shot language models and supervised coding agents recover scoliosis screening labels from walking sequences.
+ 
+\lead{Methods}ScoliLLM-Bench uses 744 training and 749 test sequences from Scoliosis1K. Three models received pose summaries or silhouette grids in eight conditions each. Six coding workflows fitted classifiers using training labels. We measured three-class macro-F1 and grouped borderline and positive labels for a secondary review endpoint. Individual radiographs and paired clinical tests were unavailable.
+
+\lead{Results}Of 17,976 direct responses, 17,948 yielded valid labels. Three-class macro-F1 ranged from 0.0977 to 0.2349 for zero-shot prompts and from 0.6399 to 0.7078 for supervised agents. Logistic regression achieved 0.7148. The highest-scoring agent differed from it by $-0.0071$ (paired 95\% CI $-0.0406$ to 0.0270). Direct binary sensitivity peaked at 0.2183. Logistic regression flagged 452 of 545 sequences marked for review and 26 of 204 negatives. Its ROC area was 0.9330 and average precision was 0.9728.
+
+\lead{Conclusion}Direct prompts missed most sequences marked for review. No supervised agent exceeded logistic regression in observed macro-F1. These estimates measure agreement with dataset labels and cannot establish diagnostic accuracy for radiographic scoliosis.
+
+\fig{1}{Fig1_graphical_abstract}{Graphical abstract. Walkers are schematic. The direct range covers 12 three-class conditions. Six supervised workflows had access to training labels and code execution.}
+\note{\textbf{Keywords}\quad gait analysis \enspace · \enspace scoliosis screening \enspace · \enspace language models \enspace · \enspace classification}
+
+\newpage
+\section{Introduction}
+Scoliosis screening asks which adolescents merit further assessment. That question differs from determining the magnitude of a spinal curve. The distinction matters because the frequency of adolescent idiopathic scoliosis varies with age, sex and the definition used \cite{epid}. A rule that assigns many children to a review group can generate substantial follow-up even when its sensitivity is high.
+
+Clinical assessment combines history and examination. The Adams forward bend test makes trunk asymmetry visible, and a scoliometer quantifies trunk rotation. SOSORT guidance and the Scoliosis Research Society task force describe how these findings inform referral and the need for radiographic assessment \cite{sosort,srs,morph,school}. In 2018, the US Preventive Services Task Force found insufficient evidence to assess the balance of benefits and harms of screening asymptomatic adolescents \cite{usp,evidence}. Agreement with a screening category alone cannot resolve that question.
+
+Gait offers a different view of trunk and limb movement. Instrumented studies have examined shoulder and pelvic motion, muscle recruitment and the energy cost of walking \cite{gait,energy}. Reviews describe variability across cohorts and measurement protocols \cite{review,meta}. A two-dimensional joint coordinate depends on camera geometry, walking direction and pose estimation. Its variation over a whole recording cannot identify the phase of a stride or establish a disease-specific mechanism.
+
+Medical language models have been evaluated on clinical knowledge, diagnostic reasoning, electronic records and broader medical tasks \cite{singhal,trial,agent,helm}. Gait inputs pose a specific problem. A direct request asks the model to interpret unfamiliar numerical or visual measurements. A coding agent can instead estimate a decision rule from locally labelled examples. We asked how often each approach reproduced the same screening labels, how the handling of the intermediate category changed review decisions, and which pose features supported classification.
+
+\section{Methods}
+\subsection{Source population and reference categories}
+Zhou and colleagues describe 1,050 adolescents at one Chinese middle school, including 641 girls. The 176 participants in the positive group contributed 493 sequences, whereas 792 negative participants contributed 800. The remaining 82 participants contributed 200 borderline sequences \cite{zhou}. We retained every sequence in the supplied release split. No participant linkage was available to audit overlap or to construct participant-level estimates.
+
+\tc{1}{Sequence counts and the secondary review endpoint}
+{\sffamily\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Split & Negative (N)& Borderline (B)& Positive (P)& Total & B + P & B + P share\\\midrule
+Training&596&74&74&744&148&19.9\%\\
+Test&204&126&419&749&545&72.8\%\\
+All&800&200&493&1,493&693&46.4\%\\\bottomrule
+\end{tabular*}\par}
+The source describes in-person visual assessment and Adams testing, followed by assignment of the participant's category to their recordings \cite{zhou}. We retained the release code \texttt{neutral}, described as borderline by the project and the pose paper \cite{site,pose}. It does not document poor posture as a separate diagnosis. The release used here contains no individual Cobb angles, radiographs, trunk rotation values or separate Adams results. The secondary endpoint groups B and P as requiring review by convention. It does not prescribe referral.
+
+\newpage
+\subsection{Representations of gait}
+The source reports 720p corridor video at approximately 15 frames/s, with the camera 1.4--4.2 m from participants \cite{zhou}. The pose release uses ViTPose to estimate 17 COCO landmarks \cite{pose,coco}. For each of 300 frames the extractor subtracted the hip midpoint from each two-dimensional location and divided by the shoulder-to-hip midpoint distance, bounded below by $10^{-3}$. Confidence values were unchanged. Across frames, 51 means followed by 51 population standard deviations (SDs) summarized the two coordinates and confidence of each joint. Any permutation of frames preserves these summaries.
+
+For vision requests the exporter sampled 16 frames spanning the recording. It resized $64\times64$ silhouettes to $128\times128$ pixels by Lanczos interpolation and placed them in a $4\times4$ grid with 4-pixel gutters. We verified the resulting $524\times524$ grayscale PNGs. The API requested low detail. The providers' effective internal resolutions were unavailable. Supplement S1 gives frame indices and model records.
+
+\subsection{Two protocols with different access to labels}
+\lead{Zero-shot requests}Each model received one sequence, no demonstrations and no tools. Two tasks (three classes or a binary decision), two inputs (pose or grid) and two prompts (minimal or structured) produced eight conditions per model. Requests for binary labels were separate calls. Structured prompts added category descriptions and requested a brief reason. We scored valid labels alone and retained the original wording in Supplement S8.
+
+\lead{Supervised coding agents}Six workflows received a labelled feature table for 744 sequences plus an unlabelled test file. They wrote or reused code to fit downstream classifiers. Training-only denotes estimation of model parameters and decision rules on training rows. It does not imply that the language model classified sequences zero-shot. We grouped predicted B and P for binary scoring. Three further runs adapted to the unlabelled test distribution and are reported separately (Supplement S2) \cite{shift}.
+
+\lead{Fixed comparators}We fitted balanced multinomial logistic regression (LR, $C=1$, at most 5,000 iterations) and a balanced radial basis function support vector machine (RBF-SVM, $C=100$, $\gamma=0.001$) using scikit-learn \cite{lr,svm,sklearn}. Each feature was standardized using training statistics. We also evaluated constant N and constant P predictions. All comparators used the same three-class scoring rule.
+
+\subsection{Leakage controls and partial reuse of test sequences}
+Original sequence numbers identify class membership exactly. We audited the frozen messages against their templates and checked that the runner supplied images as inline data. Original IDs and file paths stayed in the local request records. Agents received shuffled rows with opaque tokens. A historical pilot that exploited identifiers was excluded. These controls address a specific leakage route \cite{sheets,leak}.
+
+A 100-sequence pilot was a subset of the test split. Three workflows (A2, A3 and A5 in Supplement S2) reused pilot procedures. We rescored the recorded predictions after removing those 100 sequences (Supplement S5). Exact and six-decimal pose vectors were unique across all 1,493 rows. Unique feature vectors cannot rule out recordings from the same participant on both sides of the split, or exposure to the dataset during model pretraining.
+
+\newpage
+\subsection{Outcomes and uncertainty}
+We used the sequence as the unit of analysis. The primary metric was the unweighted mean of the three class-specific F1 scores. Balanced accuracy (BA) averaged class recalls. Binary sensitivity and specificity used B+P and N as the reference denominators. Positive and negative predictive values (PPV, NPV) instead condition on the predicted group \cite{sens,ppv}. We also evaluated P alone versus N+B.
+
+For systems with archived class scores, we calculated the area under the receiver operating characteristic curve (ROC AUC) and average precision (AP), the stepwise area under the precision--recall curve \cite{roc,pr,davis}. We used the sum of B and P probabilities for LR and two agents with archived class probabilities, and the negated N decision score for the SVM. A confidence attached only to the chosen label does not identify the required ranking. We did not infer missing probabilities. We varied the assumed B+P share while holding sensitivity and specificity fixed (Supplement S6).
+
+We drew 2,000 bootstrap samples of sequences with replacement, sharing indices for paired differences, and report marginal percentile 95\% confidence intervals (CIs) \cite{bootstrap}. In the reanalysis, two-sided tests swapped the two predictions independently within each sequence under exchangeability. We used 49,999 randomizations, included the observed result in the tail calculation and applied Holm correction within the six agent--LR comparisons \cite{perm,holm}. We treated eight feature comparisons as a separate exploratory family. Intervals and tests condition on fitted models and assume independent sequences. Repeated participants may make both overconfident.
+
+\subsection{Gait feature analyses}
+Using the same LR pipeline, we examined means alone, SDs alone, coordinate-only and confidence-only inputs, and two anatomical subsets. We also evaluated the archived frame intersection-over-union (IoU) summary alone and with the pose features. These analyses measure the contribution of feature groups. SD cannot isolate the effect of time ordering.
+
+The archive contained ordered grids for the test sequences only. In a separate, post hoc experiment, we used the 100 pilot labels to fit a lightweight classifier and evaluated it on the other 649 grids. We compared pooled silhouette features with differences at lags of 1, 2 and 4 sampled frames and repeated fitting after 100 within-sequence shuffles (Supplement S7). This experiment uses a different training set and does not enter the main comparisons.
+
+\section{Results}
+\subsection{Coverage and denominators}
+All 24 direct conditions contained 749 responses each. DeepSeek Flash and Claude Opus 5.6 each yielded 5,992 valid labels. Qwen4 Max yielded 5,964. The 28 failures occurred in pose requests, with seven in three-class minimal, 19 in binary minimal and two in binary structured requests. All 28 records had empty response text and a length stop. The other 21 conditions and all six main agent runs had complete labels. We excluded invalid outputs only from the affected condition and examined alternative assignments in Supplement S5.
+
+\newpage
+\subsection{Three-class zero-shot predictions}
+The best direct result was 0.2349 (95\% CI 0.2086--0.2609) for Claude with the minimal pose prompt. It correctly labelled 11 of 419 positive sequences. DeepSeek labelled 295 positives as borderline and the other 124 as negative under the corresponding prompt. Qwen made no positive calls with pose inputs (Table 2 and Figure 2). The Qwen minimal pose denominator excluded five positive and two negative sequences.
+
+\tc{2}{Direct three-class predictions by input and prompt}
+\input{tables/three}
+\note{BA, balanced accuracy. The final column counts predicted negative, borderline and positive sequences. P recall uses reference-positive sequences with valid predictions. Grid denotes the silhouette contact sheet.}
+\fig{2}{Fig2_pose_confusion}{Pose prompts. Cells show counts. Shading gives the proportion within each reference row. All three structured conditions have 749 valid responses. Full matrices for both inputs appear in Supplement S3.}
+\subsection{What changed when the question changed?}
+DeepSeek's minimal pose prompt assigned 496 sequences to B or P. Grouping those predictions flagged 382 of 545 review-labelled sequences (sensitivity 0.7009), with specificity 0.4412. Asking the same model directly for a binary decision flagged only 74 of 545 (0.1358), with specificity 0.9461. In the minimal silhouette condition, grouping the three-class predictions flagged every sequence. The direct binary request flagged just one (Table 3). These are distinct decisions even when the reference grouping is identical.
+
+\newpage
+\subsection{Direct binary decisions}
+Sensitivity ranged from 0.0018 to 0.2183 and specificity from 0.8693 to 1.0000. The most sensitive direct condition, Claude with a structured pose prompt, missed 426 of 545 sequences marked for review. Of its 142 flags, 119 were in that group. DeepSeek with a minimal grid prompt had a PPV of 1.0000 based on a single flag. That estimate provides little information about future precision.
+
+\tc{3}{Direct binary requests with valid output}
+\input{tables/binary}
+\note{PPV and NPV refer to the observed label mix. For B31 the valid denominators are 531 review and 199 negative sequences. For B32 they are 543 and 204. Binary counts are in Supplement S3.}
+
+\subsection{Supervised agents and reference classifiers}
+Constant N and constant P yielded three-class macro-F1 of 0.1427 and 0.2392. LR achieved 0.7148 and the RBF-SVM achieved 0.6991. The six supervised agents ranged from 0.6399 to 0.7078. Borderline recall was their lowest class recall in every case (0.4127--0.5794). LR correctly classified 76 of 126 borderline sequences, assigned 43 to N and seven to P.
+
+\tc{4}{Supervised systems on 749 sequences}
+\input{tables/main}
+\note{Macro-F1 and BA use three classes. The last four columns use the merged B+P decision. A1 uses Claude Opus 5.5 High. A3 uses DeepSeek Flash. Supplement S2 identifies each workflow.}
+
+A1 made 11 false flags and missed 123 review-labelled sequences. LR made 26 false flags and missed 93. Thus, on the same 749 sequences, A1 generated 15 fewer false flags at the cost of 30 additional misses. In contrast, overall three-class accuracy was highest among the agents for A2 (0.7503), just above A1 (0.7490). Choice of endpoint changes the comparison.
+
+\newpage
+\subsection{Paired comparisons and robustness}
+No agent had a higher observed three-class macro-F1 than LR. A1's paired difference was $-0.0071$ (95\% CI $-0.0406$ to 0.0270). The interval allows differences in either direction and does not establish equivalence. After Holm adjustment, A5 and A6 scored lower than LR at the 0.05 level. For A4 the marginal CI excluded zero, while the adjusted $p$ was 0.0746 (Table 5).
+
+\fig{3}{Fig3_paired_performance}{Estimated macro-F1, paired differences from LR and class recall. Intervals are unadjusted sequence-bootstrap intervals. The vertical dashed line marks a difference of zero. LR and the SVM are fixed comparators.}
+\tc{5}{Agent minus logistic regression in three-class macro-F1}
+\input{tables/paired}
+\note{The six two-sided comparisons form one family. The adjusted tests concern macro-F1, not accuracy. A bootstrap sign proportion is not used as a permutation $p$-value.}
+
+On the 649 sequences outside the pilot, LR achieved 0.7076, A1 achieved 0.7041 and the six agents ranged from 0.6376 to 0.7041. This check removes pilot sequences from the denominator. It cannot reverse prior exposure to pilot features.
+
+With the same frozen A2 blend, adapting class priors to the unlabelled test distribution increased macro-F1 from 0.7048 to 0.7666 (difference 0.0618, paired 95\% CI 0.0270--0.0952). This analysis depends on access to a batch of test inputs. It is reported separately from models applicable to one new sequence at a time.
+
+\newpage
+\subsection{Ranking and dependence on the label mix}
+For B+P, LR achieved a ROC AUC of 0.9330 (95\% CI 0.9139--0.9499) and AP of 0.9728 (0.9632--0.9810). The four main systems with archived class scores had ROC AUCs of 0.9330--0.9451 and APs of 0.9728--0.9775. A random ranking has a population precision baseline equal to the review share, here 0.7276. The recorded operating decisions were derived from three-class calls, so they need not coincide with a threshold on the summed score.
+
+\fig{4}{Fig4_discrimination}{Discrimination and predictive values for the B+P endpoint. A and B use archived scores. C and D hold each system's observed sensitivity and specificity fixed while varying the assumed review share from 1\% to 75\%. The vertical lines mark 545/749. The PR and NPV axes are truncated to show differences.}
+\tc{6}{Ranking metrics and the effect of changing the target}
+\input{tables/roc}
+\note{The first five rows evaluate B+P. The last two use the positive class alone (419/749) and its own score. The A2 variant omits class multipliers. Supplement S7 reports A1 and A5 rankings from independent refits.}
+At the observed review share, LR had PPV 0.9456 and NPV 0.6568. At an assumed 5\% review share, these values became 0.2551 and 0.9898. Per 1,000 sequences this corresponds to about 41 true flags, 121 false flags and nine misses. This is a label-shift scenario, not a prediction of disease prevalence or school screening yield.
+
+\newpage
+\subsection{What the gait features contributed}
+Using only the means of the 51 channels gave macro-F1 of 0.6830, compared with 0.6179 using only their SDs. The difference between means alone and the full representation was $-0.0318$ (Holm $p=0.0928$). Removing keypoint confidence reduced macro-F1 to 0.6547 (Holm $p=0.0026$). Confidence alone achieved 0.5083. The archived frame IoU summary added little to full pose features (difference $+0.0013$, 95\% CI $-0.0021$ to 0.0056).
+
+\fig{5}{Fig5_gait_ablation}{Feature and order analyses. A uses the released split, with full LR marked by a dashed line. B uses only the separate pilot-to-remainder split. Horizontal lines show marginal 95\% CIs. Panel B cannot be ranked against panel A.}
+
+In the separate grid experiment, adding lag differences to pooled features changed macro-F1 from 0.4527 to 0.4342 (difference $-0.0185$, 95\% CI $-0.0563$ to 0.0214). Shuffling tile order before refitting yielded a median of 0.4358 across 100 repetitions. The selected lags showed no clear incremental benefit at this sampling density.
+
+\section{Discussion}
+\subsection{What the benchmark measures}
+A high specificity can arise from almost never flagging a sequence. The extreme case was a prompt that flagged one of 749 sequences. Similarly, the high observed PPV of supervised methods partly reflects the enrichment of the test split. In practice, a service would need to specify the relative costs of missed findings and unnecessary review, then validate a locked decision rule in its intended population.
+
+The distinction between B and P deserves particular attention. A model can miss the positive label while still flagging a sequence under a merged rule. The original structured prompt described the intermediate category as uncertain. It did not define a diagnosis of poor posture. A future clinical study should record postural findings separately, define how they relate to the screening pathway and avoid relabelling borderline cases retrospectively.
+
+\newpage
+\subsection{Comparison with the dataset literature}
+The original ScoNet-MT paper reported 82.0\% accuracy and tabulated sensitivity of 99.0\% and specificity of 76.5\% \cite{zhou}. Its Figure 4 contains 749 predictions. Reading rows as reference classes, the B+P convention used here gives sensitivity $417/545=0.7651$ and specificity $202/204=0.9902$. We retain both the published values and this separate reconstruction in Supplement S1. The apparent reversal warrants clarification before using those labels in a comparison.
+
+The later pose study reported macro-F1 of 0.754 for silhouette ScoNet-MT and 0.808 for its dual representation framework \cite{pose}. Both papers describe 745 training and 748 test sequences, while the original training class counts sum to 744. Our files contain 744 and 749. Without aligned predictions and verified split membership, literature values provide context only. The Adams and scoliometer estimates in the original comparison were taken from other studies \cite{zhou,evidence}.
+
+\subsection{Biomechanical interpretation and generalizability}
+Means and SDs retain typical alignment and excursion but lose synchrony. Similar shoulder and pelvic SDs could arise during in-phase or alternating movement. Confidence-only performance raises the possibility that viewpoint, clothing, occlusion or tracking quality helped predict labels. It does not identify which mechanism was responsible. The negative group was older on average than the positive group in the source study (15.5 versus 14.3 years) \cite{zhou}. Individual covariates were unavailable for adjustment.
+
+At approximately 15 frames/s, the sampled silhouettes are separated by about 1.3 seconds. They cannot reliably identify heel strikes or resolve the timing of trunk and pelvic motion. A full-rate analysis should estimate event reliability, align strides, test left--right asymmetry and phase relationships, and compare ordered, time-shuffled and pooled inputs on participant-disjoint splits. The present sparse analysis cannot establish whether a full-rate model would help.
+
+\subsection{Limits of clinical interpretation}
+This single-school evaluation has neither independent radiographic adjudication nor paired clinical comparator records. More sequences per positive participant may overweight some individuals. Scores are conditional on one split and one recorded run per condition. Three direct model identifiers are a limited sample, and hosted snapshots could not be independently authenticated. Protocol differences include fitting, tools, features and label access. Their performance gap cannot isolate a causal effect of agent use.
+
+A prospective evaluation should involve spine surgery and radiology across independent sites. Readers should be blinded to model outputs, with separate recording of the forward bend test, trunk rotation and clinically indicated standing radiographs. The design should address partial verification, reader disagreement, participant clustering, calibration and external validation \cite{stard,tripod,risk,cal,decide}. Clinical utility and safety remain untested.
+
+\section{Conclusion}
+In this sequence-level benchmark, direct prompts rarely recovered positive labels. Supervised coding agents approached the performance of a fixed logistic model. The reference is a screening category. Evidence of diagnostic accuracy or patient benefit requires a different study.
+\newpage
+\section*{Declarations}
+\subsection*{Ethics and data provenance}
+This secondary analysis used de-identified sequence representations and screening labels. No new participants were enrolled or contacted. The source report describes ethics approval and consent from participants and guardians \cite{zhou}. No radiographs or identifiable clinical records were provided to this analysis.
+
+\subsection*{Data and code availability}
+The accompanying reproducibility materials contain aggregate confusion counts, paired tables, curve coordinates, prompt templates, analysis scripts and figure code. The source gait data are available for academic use through the Scoliosis1K application process \cite{site}. Raw or derived participant-level inputs, linkage keys and provider caches are excluded. Recalculating the full analysis from individual predictions requires access to the authorized evaluation archive. The accompanying summaries permit independent checks of reported point estimates.
+
+\subsection*{Author contributions}
+\lead{Changhui Wen}Conceptualization, methodology, software, formal analysis, investigation, data curation, visualization and writing of the original draft.\\
+\lead{Jianpeng Hou}Conceptualization, methodology, supervision, validation and manuscript review and editing.\\
+\lead{Jun Xia}Supervision, validation and manuscript review and editing.
+
+\subsection*{Author details}
+Changhui Wen, \href{mailto:2384928576@qq.com}{2384928576@qq.com}. Jianpeng Hou, lead contact, \href{https://orcid.org/0009-0007-6781-6644}{ORCID 0009-0007-6781-6644}. Jun Xia, co-corresponding author, \href{https://orcid.org/0000-0003-0645-7389}{ORCID 0000-0003-0645-7389}.
+
+\subsection*{Funding and competing interests}
+The authors report no specific grant from public, commercial or nonprofit funding agencies and no known competing financial interests or personal relationships that could have influenced the work.
+
+\subsection*{Use of AI-assisted tools}
+OpenAI Codex assisted with drafting and editing, analysis code, statistical cross-checks and the production of data-driven figures. The language models evaluated as study systems are described separately in Supplement S1. Responsibility for scientific interpretation and the submitted manuscript rests with the authors.
+
+\subsection*{Acknowledgements}
+We thank the Scoliosis1K investigators for making the dataset available for research and the developers of the systems evaluated here.
+
+\newpage
+\printbibliography
+\end{document}

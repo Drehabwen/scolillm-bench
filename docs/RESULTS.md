@@ -1,46 +1,59 @@
-# Results snapshot — 29 December 2026
+# v11 results snapshot — 30 December 2026
 
-These are aggregate results on the official 749-sequence Scoliosis1K test split. The repository contains only aggregate tables; no sample-level rows are included here.
+These are aggregate results from the v11 release. No sample-level rows are included.
 
-## Direct models
+## Terminology
 
-Each model was evaluated on 2 tasks × 2 input tracks × 2 prompts = 8 conditions.
+N = negative (low risk); B = borderline (stored in the Scoliosis1K release as `neutral`); P = positive. The secondary review endpoint is B+P versus N. This grouping is a research convention, not an observed clinical referral.
 
-| Model | Three-class macro-F1 range | Best three-class condition | Best screening sensitivity | Screening specificity range |
-|---|---:|---|---:|---:|
-| DeepSeek Flash | 0.0977–0.2245 | pose, minimal | 0.2092 | 0.9412–1.0000 |
-| Claude Opus 5.6 | 0.1715–0.2349 | pose, minimal | 0.2183 | 0.8873–0.9902 |
-| Qwen4 Max | 0.1626–0.2046 | pose, structured | 0.0829 | 0.8693–0.9559 |
+## Direct zero-shot models
 
-Reference three-class macro-F1:
+Three models were evaluated under 2 tasks × 2 inputs × 2 prompts = 8 conditions each (24 conditions; 17,976 responses, 17,948 valid labels).
 
-- Logistic regression: **0.7148**
-- RBF-SVM: **0.6991**
+| Model | Three-class macro-F1 range | Best three-class condition | Best direct binary sensitivity |
+|---|---:|---|---:|
+| DeepSeek Flash | 0.0977–0.2245 | pose, minimal | 0.2092 |
+| Claude Opus 5.6 | 0.1715–0.2349 | pose, minimal | 0.2183 |
+| Qwen4 Max | 0.1626–0.2046 | pose, structured | 0.0829 |
 
-Qwen4 Max completed all eight conditions (5,964 valid labels; 28 parse errors in pose-input conditions). Detailed aggregate tables:
+The best direct three-class macro-F1 was **0.2349** (Claude Opus 5.6, pose / minimal). Direct binary sensitivity ranged from 0.0018 to 0.2183. Qwen4 Max returned 5,964 valid labels; 28 failures occurred in pose requests.
 
-- `results/direct_deepseek_flash_summary.csv`
-- `results/direct_claude_opus56_summary.csv`
-- `results/direct_qwen4max_summary.csv`
+Detailed aggregate tables:
 
-## Agentic systems (main leaderboard, train-only)
+- `results/direct.csv` — direct three-class and binary condition summaries
+- `results/responses.csv` — requested/valid counts per condition
+- `results/invalid_labels.csv` — invalid/redirected label sensitivity scenarios
+- `results/positive_only.csv`, `results/discrimination.csv`, `results/curves.csv` — P-only and ROC/PR analyses
 
-| System | Macro-F1 | Balanced accuracy | Positive recall | Screening sensitivity | Screening specificity |
+## Supervised workflows and references
+
+| System | Macro-F1 (95% CI) | Balanced accuracy | Positive recall | Screening sensitivity | Screening specificity |
 |---|---:|---:|---:|---:|---:|
-| Antigravity + Claude Opus 5.5 High | 0.7078 | 0.7376 | 0.7112 | 0.7743 | 0.9461 |
-| Claude Code + DeepSeek Flash | 0.7048 | 0.7273 | 0.7279 | 0.7376 | 0.9461 |
-| DeepSeek Harness + DeepSeek Flash | 0.6967 | 0.7238 | 0.7064 | 0.7450 | 0.9412 |
-| Codex + GPT-6 Astra | 0.6723 | 0.7105 | 0.6158 | 0.6899 | 0.9363 |
-| Claude Code + Qwen4 Max | 0.6528 | 0.6833 | 0.5990 | 0.6349 | 0.9510 |
-| Codex + GPT-5.6 Luna | 0.6399 | 0.6717 | 0.6611 | 0.7009 | 0.9412 |
+| Logistic regression | 0.7148 (0.6790–0.7504) | 0.7425 | 0.7518 | 0.8294 | 0.8725 |
+| RBF-SVM | 0.6991 (0.6636–0.7320) | 0.7385 | 0.6778 | 0.7872 | 0.9265 |
+| Antigravity + Claude Opus 5.5 High (A1) | 0.7078 (0.6714–0.7432) | 0.7376 | 0.7112 | 0.7743 | 0.9461 |
+| Claude Code + DeepSeek Flash (A2) | 0.7048 (0.6672–0.7410) | 0.7273 | 0.7279 | 0.7376 | 0.9461 |
+| DeepSeek Harness (A3) | 0.6967 (0.6598–0.7330) | 0.7238 | 0.7064 | 0.7450 | 0.9412 |
+| Codex + GPT-6 Astra (A4) | 0.6723 (0.6356–0.7092) | 0.7105 | 0.6158 | 0.6899 | 0.9363 |
+| Claude Code + Qwen4 Max (A5) | 0.6528 (0.6143–0.6894) | 0.6833 | 0.5990 | 0.6349 | 0.9510 |
+| Codex + GPT-5.6 Luna (A6) | 0.6399 (0.6038–0.6779) | 0.6717 | 0.6611 | 0.7009 | 0.9412 |
 
-Full columns, including 95% bootstrap intervals, are in `results/agentic_main_leaderboard_train_only.csv` and `results/agentic_all_systems_summary.csv`.
+No supervised agent exceeded logistic regression in observed macro-F1. The highest-scoring agent (A1) differed from LR by −0.0071 (paired 95% CI −0.0406 to 0.0270). LR flagged 452 of 545 review-labelled sequences and 26 of 204 negatives; its ROC area was 0.9330 and average precision 0.9728.
 
-Three exploratory transductive-label-shift records are kept separately in `results/agentic_appendix_transductive.csv`; they are not part of the main train-only leaderboard. These runs used unlabeled test features for prior/class-distribution adjustment. The Codex + DeepSeek Flash record had a transductive macro-F1 of 0.7139; it should not be reported as a train-only score.
+Other aggregate tables:
 
-## Notes
+- `results/systems.csv` — all supervised systems, references and constants
+- `results/paired.csv` — paired macro-F1 differences and Holm-adjusted tests
+- `results/joint_counts.csv` — paired count data
+- `results/ablation.csv`, `results/sparse.csv`, `results/sparse_comparison.csv`, `results/order_control.csv` — feature and sparse-grid analyses
+- `results/prevalence.csv` — predictive-value scenarios at assumed review shares
+- `results/without_pilot.csv` — sensitivity to removing the 100 pilot sequences
+- `results/v10_check.csv`, `results/archive_checks.csv` — audit against historic summaries
 
-- Screening sensitivity/specificity use `low_risk = negative` and `suspicious = neutral or positive`.
-- Metrics in different tasks are not interchangeable.
-- 95% confidence intervals use 2,000 sequence-level bootstrap resamples.
-- The benchmark is sequence-level because public Scoliosis1K files provide no participant identifiers.
+## Interpretation notes
+
+- These estimates measure agreement with dataset screening labels; they do not establish diagnostic accuracy for radiographic scoliosis.
+- The public Scoliosis1K release provides no participant identifiers; the benchmark is sequence-level.
+- The 100-sequence pilot is a subset of the test split. Several workflows reused pilot procedures; see `Manuscript_v11.pdf` and `Supplement_v11.pdf`.
+- Test-distribution adaptation analyses (X1–X3) are reported separately from the main training-only leaderboard. In v11, X3 (Codex + DeepSeek Flash) had macro-F1 0.7139; it is not a train-only score.
+- `analysis/verify.py` independently checks the aggregate tables from the packaged data.

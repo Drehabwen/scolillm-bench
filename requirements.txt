@@ -1,6 +1,9 @@
-numpy
-pandas
-scikit-learn
-scipy
-matplotlib
-openai
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.18.1
+scikit-learn==1.8.0
+matplotlib==3.10.8
+pypdf==6.21.4
+Pillow==13.0.0
+threadpoolctl==3.8.0
+openai>=1.0

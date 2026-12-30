@@ -43,6 +43,17 @@ for i,(head,sub,val,c) in enumerate([('Zero-shot prompting','3 models × 2 input
  if i<2:line(f,.344,yy-.13,.985,yy-.13)
 line(f,.012,.136,.988,.136,ink);label(f,.012,.068,'Reference: dataset screening labels',9.7,ink,True);label(f,.395,.068,'Negative   /   borderline   /   positive     •     No paired radiographic confirmation',9.2,slate)
 save(f,'Fig1_graphical_abstract')
+# Final Figure 1 uses the author-supplied reference layout. Keep the raster
+# master alongside the generated formats so rerunning this script preserves it.
+import base64
+from PIL import Image
+_master=out/'Fig1_graphical_abstract_master.jpg'
+if _master.exists():
+    _im=Image.open(_master).convert('RGB')
+    _im.save(out/'Fig1_graphical_abstract.png')
+    _im.save(out/'Fig1_graphical_abstract.pdf','PDF',resolution=300.0)
+    _b64=base64.b64encode(_master.read_bytes()).decode('ascii')
+    (out/'Fig1_graphical_abstract.svg').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1672" height="941" viewBox="0 0 1672 941">\n<image width="1672" height="941" xlink:href="data:image/jpeg;base64,'+_b64+'"/>\n</svg>\n',encoding='utf-8')
 # Six matrices; use proportions for shading, exact counts in each cell.
 f=plt.figure(figsize=(9.7,4.73))
 cmap=LinearSegmentedColormap.from_list('sequential',['#F1F6F8','#C0E2DE','#539F9C','#005A5C'])

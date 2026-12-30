@@ -17,9 +17,10 @@ ScoliLLM-Bench is a benchmark for evaluating how well zero-shot language models 
 ## Repository layout
 
 ```text
-Manuscript.tex / Manuscript_v11.pdf    v11 main manuscript source and compiled PDF
+ScoliLLM-Bench_v11_CAS.tex / .pdf     v11 main text in the Elsevier CAS double-column template
 Supplement.tex / Supplement_v11.pdf    v11 supplementary material
 design.tex, references.bib, tables/, figures/
+cas-dc.cls, cas-common.sty, cas-model2-names.bst   Elsevier CAS template files (unmodified)
 code/        Core benchmark builders and direct/agentic runners
 analysis/    v11 audit, verification, table, prompt, figure and future-analysis code
 results/     v11 aggregate CSVs only (confusion counts, summaries, curves; no sample rows)
@@ -40,7 +41,7 @@ From the v11 abstract and aggregate tables:
 - Highest-scoring supervised agent differed from logistic regression by **−0.0071** (paired 95% CI −0.0406 to 0.0270). No agent exceeded LR in observed macro-F1.
 - Direct binary screening sensitivity peaked at **0.2183**.
 
-See `Manuscript_v11.pdf`, `Supplement_v11.pdf`, `docs/RESULTS.md`, and `results/` for the full tables and definitions. The aggregate CSVs include the corrected v11 reanalysis and audit checks.
+See `ScoliLLM-Bench_v11_CAS.pdf`, `Supplement_v11.pdf`, `docs/RESULTS.md`, and `results/` for the full tables and definitions. The aggregate CSVs include the corrected v11 reanalysis and audit checks.
 
 ## Reproduce the aggregate checks
 
@@ -58,18 +59,16 @@ python analysis/figures.py
 
 ## Build the paper
 
-The v11 manuscript uses an editable single-column research layout. From the repository root, with XeLaTeX and Biber installed (the authors' release notes specify TeX Live 2026):
+The v11 main text is typeset with the previously used journal template: Elsevier CAS double-column (`cas-dc.cls` / `cas-common.sty` from `els-cas-templates` v2.4, copied unmodified). From the repository root, with pdfLaTeX and Biber installed:
 
 ```bash
-xelatex Manuscript.tex
-biber Manuscript
-xelatex Manuscript.tex
-xelatex Manuscript.tex
-xelatex Supplement.tex
-xelatex Supplement.tex
+pdflatex ScoliLLM-Bench_v11_CAS.tex
+biber ScoliLLM-Bench_v11_CAS
+pdflatex ScoliLLM-Bench_v11_CAS.tex
+pdflatex ScoliLLM-Bench_v11_CAS.tex
 ```
 
-The paper uses tables and vector figures included under `tables/` and `figures/`.
+The paper uses tables and vector figures included under `tables/` and `figures/`. The v11 supplementary material remains in the form supplied in the WeChat v11 package; `Supplement_v11.pdf` is included for reference.
 
 ## Data access and licensing
 

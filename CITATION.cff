@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use ScoliLLM-Bench v11 code or results, please cite the accompanying paper and the Scoliosis1K dataset papers. The benchmark paper citation will be updated when a preprint/DOI is available."
-title: "Gait-based scoliosis screening with language models and supervised coding agents"
+title: "ScoliLLM-Bench: Evaluating Large Language Models and Coding Agents for Gait-Based Scoliosis Screening"
 type: software
 version: "0.2.0"
 date-released: "2026-12-30"

@@ -24,10 +24,10 @@
 \def\floatpagepagefraction{1}
 \def\textpagefraction{.001}
 
-\shorttitle{Gait-based scoliosis screening with language models and coding agents}
+\shorttitle{ScoliLLM-Bench: Gait-based scoliosis screening}
 \shortauthors{Wen et al.}
 
-\title[mode=title]{Gait-based scoliosis screening with language models and supervised coding agents}
+\title[mode=title]{ScoliLLM-Bench: Evaluating Large Language Models and Coding Agents for Gait-Based Scoliosis Screening}
 
 \author[1]{Changhui Wen}
 \ead{2384928576@qq.com}
@@ -82,7 +82,7 @@
 
 \textbf{Results.} Of 17,976 direct responses, 17,948 yielded valid labels. Three-class macro-F1 ranged from 0.0977 to 0.2349 for zero-shot prompts and from 0.6399 to 0.7078 for supervised agents. Logistic regression achieved 0.7148. The highest-scoring agent differed from it by $-0.0071$ (paired 95\% CI $-0.0406$ to 0.0270). Direct binary sensitivity peaked at 0.2183. Logistic regression flagged 452 of 545 sequences marked for review and 26 of 204 negatives. Its ROC area was 0.9330 and average precision was 0.9728. Exploratory full-rate temporal features reached macro-F1 0.7531, versus 0.7285 for a 300-frame 1D-CNN.
 
-\textbf{Conclusion.} Direct prompts missed most sequences marked for review. No supervised agent exceeded logistic regression in observed macro-F1. These estimates measure agreement with dataset labels and cannot establish diagnostic accuracy for radiographic scoliosis.
+\textbf{Conclusion.} Zero-shot prompts rarely flagged review-labelled sequences. The best supervised coding workflow approached logistic regression. The formulation of the screening decision affected the identification of sequences for further review.
 \end{abstract}
 \begin{keywords}
 gait analysis \sep scoliosis screening \sep language models \sep classification
@@ -94,9 +94,9 @@ gait analysis \sep scoliosis screening \sep language models \sep classification
 \section{Introduction}
 Scoliosis screening asks which adolescents merit further assessment. That question differs from determining the magnitude of a spinal curve. The distinction matters because the frequency of adolescent idiopathic scoliosis varies with age, sex and the definition used \cite{epid}. A rule that assigns many children to a review group can generate substantial follow-up even when its sensitivity is high.
 
-Clinical assessment combines history and examination. The Adams forward bend test makes trunk asymmetry visible, and a scoliometer quantifies trunk rotation. SOSORT guidance and the Scoliosis Research Society task force describe how these findings inform referral and the need for radiographic assessment \cite{sosort,srs,morph,school}. In 2018, the US Preventive Services Task Force found insufficient evidence to assess the balance of benefits and harms of screening asymptomatic adolescents \cite{usp,evidence}. Agreement with a screening category alone cannot resolve that question.
+Clinical assessment combines history and examination. The Adams forward bend test makes trunk asymmetry visible, and a scoliometer quantifies trunk rotation. SOSORT guidance and the Scoliosis Research Society task force describe how these findings inform referral and the need for radiographic assessment \cite{sosort,srs,morph,school}. In 2018, the US Preventive Services Task Force found insufficient evidence to assess the balance of benefits and harms of screening asymptomatic adolescents \cite{usp,evidence}.
 
-Gait offers a different view of trunk and limb movement. Instrumented studies have examined shoulder and pelvic motion, muscle recruitment and the energy cost of walking \cite{gait,energy}. Reviews describe variability across cohorts and measurement protocols \cite{review,meta}. A two-dimensional joint coordinate depends on camera geometry, walking direction and pose estimation. Its variation over a whole recording cannot identify the phase of a stride or establish a disease-specific mechanism.
+Gait offers a different view of trunk and limb movement. Instrumented studies have examined shoulder and pelvic motion, muscle recruitment and the energy cost of walking \cite{gait,energy}. Reviews describe variability across cohorts and measurement protocols \cite{review,meta}. A two-dimensional joint coordinate depends on camera geometry, walking direction and pose estimation.
 
 Medical language models have been evaluated on clinical knowledge, diagnostic reasoning, electronic records and broader medical tasks \cite{singhal,trial,agent,helm}. Gait inputs pose a specific problem. A direct request asks the model to interpret unfamiliar numerical or visual measurements. A coding agent can instead estimate a decision rule from locally labelled examples. We asked how often each approach reproduced the same screening labels, how the handling of the intermediate category changed review decisions, and which pose features supported classification.
 
@@ -115,7 +115,7 @@ Test&204&126&419&749&545&72.8\%\\
 All&800&200&493&1,493&693&46.4\%\\\bottomrule
 \end{tabular*}\par}
 \end{table*}
-The source describes in-person visual assessment and Adams testing, followed by assignment of the participant's category to their recordings \cite{zhou}. We retained the release code \texttt{neutral}, described as borderline by the project and the pose paper \cite{site,pose}. It does not document poor posture as a separate diagnosis. The release used here contains no individual Cobb angles, radiographs, trunk rotation values or separate Adams results. The secondary endpoint groups B and P as requiring review by convention. It does not prescribe referral.
+The source describes in-person visual assessment and Adams testing, followed by assignment of the participant's category to their recordings \cite{zhou}. We retained the release code \texttt{neutral}, described as borderline by the project and the pose paper \cite{site,pose}. Individual Cobb angles, radiographs, trunk rotation values and separate Adams results were unavailable. We grouped B and P as the secondary review endpoint.
 
 
 \subsection{Representations of gait}
@@ -126,7 +126,7 @@ For vision requests the exporter sampled 16 frames spanning the recording. It re
 \subsection{Two protocols with different access to labels}
 \lead{Zero-shot requests}Each model received one sequence, no demonstrations and no tools. Two tasks (three classes or a binary decision), two inputs (pose or grid) and two prompts (minimal or structured) produced eight conditions per model. Requests for binary labels were separate calls. Structured prompts added category descriptions and requested a brief reason. We scored valid labels alone and retained the original wording in Supplement S8.
 
-\lead{Supervised coding agents}Six workflows received a labelled feature table for 744 sequences plus an unlabelled test file. They wrote or reused code to fit downstream classifiers. Training-only denotes estimation of model parameters and decision rules on training rows. It does not imply that the language model classified sequences zero-shot. We grouped predicted B and P for binary scoring. Three further runs adapted to the unlabelled test distribution and are reported separately (Supplement S2) \cite{shift}.
+\lead{Supervised coding agents}Six workflows received a labelled feature table for 744 sequences plus an unlabelled test file. They wrote or reused code to fit downstream classifiers and estimate decision rules using training rows. We grouped predicted B and P for binary scoring. Three further runs adapted to the unlabelled test distribution and are reported separately (Supplement S2) \cite{shift}.
 
 \lead{Fixed comparators}We fitted balanced multinomial logistic regression (LR, $C=1$, at most 5,000 iterations) and a balanced radial basis function support vector machine (RBF-SVM, $C=100$, $\gamma=0.001$) using scikit-learn \cite{lr,svm,sklearn}. Each feature was standardized using training statistics. We also evaluated constant N and constant P predictions. All comparators used the same three-class scoring rule.
 
@@ -139,7 +139,7 @@ A 100-sequence pilot was a subset of the test split. Three workflows (A2, A3 and
 \subsection{Outcomes and uncertainty}
 We used the sequence as the unit of analysis. The primary metric was the unweighted mean of the three class-specific F1 scores. Balanced accuracy (BA) averaged class recalls. Binary sensitivity and specificity used B+P and N as the reference denominators. Positive and negative predictive values (PPV, NPV) instead condition on the predicted group \cite{sens,ppv}. We also evaluated P alone versus N+B.
 
-For systems with archived class scores, we calculated the area under the receiver operating characteristic curve (ROC AUC) and average precision (AP), the stepwise area under the precision--recall curve \cite{roc,pr,davis}. We used the sum of B and P probabilities for LR and two agents with archived class probabilities, and the negated N decision score for the SVM. A confidence attached only to the chosen label does not identify the required ranking. We did not infer missing probabilities. We varied the assumed B+P share while holding sensitivity and specificity fixed (Supplement S6).
+For systems with archived class scores, we calculated the area under the receiver operating characteristic curve (ROC AUC) and average precision (AP), the stepwise area under the precision--recall curve \cite{roc,pr,davis}. We used the sum of B and P probabilities for LR and two agents with archived class probabilities, and the negated N decision score for the SVM. Ranking analyses were restricted to systems with archived class scores. We varied the assumed B+P share while holding sensitivity and specificity fixed (Supplement S6).
 
 We drew 2,000 bootstrap samples of sequences with replacement, sharing indices for paired differences, and report marginal percentile 95\% confidence intervals (CIs) \cite{bootstrap}. In the reanalysis, two-sided tests swapped the two predictions independently within each sequence under exchangeability. We used 49,999 randomizations, included the observed result in the tail calculation and applied Holm correction within the six agent--LR comparisons \cite{perm,holm}. We treated eight feature comparisons as a separate exploratory family. Intervals and tests condition on fitted models and assume independent sequences. Repeated participants may make both overconfident.
 
@@ -199,18 +199,18 @@ A1 made 11 false flags and missed 123 review-labelled sequences. LR made 26 fals
 
 
 \subsection{Paired comparisons and robustness}
-No agent had a higher observed three-class macro-F1 than LR. A1's paired difference was $-0.0071$ (95\% CI $-0.0406$ to 0.0270). The interval allows differences in either direction and does not establish equivalence. After Holm adjustment, A5 and A6 scored lower than LR at the 0.05 level. For A4 the marginal CI excluded zero, while the adjusted $p$ was 0.0746 (Table 5).
+LR had the highest observed three-class macro-F1 (0.7148). A1 differed from LR by $-0.0071$ (95\% CI $-0.0406$ to 0.0270). After Holm adjustment, A5 and A6 scored lower than LR at the 0.05 level. For A4 the marginal CI excluded zero, while the adjusted $p$ was 0.0746 (Table 5).
 
 \fig{3}{Fig3_paired_performance}{Estimated macro-F1, paired differences from LR and class recall. Intervals are unadjusted sequence-bootstrap intervals. The vertical dashed line marks a difference of zero. LR and the SVM are fixed comparators.}
 \begin{table*}[t]
 \centering
 \caption{Agent minus logistic regression in three-class macro-F1}\label{tab:5}
 \input{tables/paired}
-\note{The six two-sided comparisons form one family. The adjusted tests concern macro-F1, not accuracy. A bootstrap sign proportion is not used as a permutation $p$-value.}
+\note{The six two-sided comparisons form one family. The adjusted tests concern macro-F1, not accuracy.}
 \end{table*}
 
 
-On the 649 sequences outside the pilot, LR achieved 0.7076, A1 achieved 0.7041 and the six agents ranged from 0.6376 to 0.7041. This check removes pilot sequences from the denominator. It cannot reverse prior exposure to pilot features.
+On the 649 sequences outside the pilot, LR achieved 0.7076, A1 achieved 0.7041 and the six agents ranged from 0.6376 to 0.7041. These estimates use the recorded predictions from the same fitted models.
 
 With the same frozen A2 blend, adapting class priors to the unlabelled test distribution increased macro-F1 from 0.7048 to 0.7666 (difference 0.0618, paired 95\% CI 0.0270--0.0952). This analysis depends on access to a batch of test inputs. It is reported separately from models applicable to one new sequence at a time.
 
@@ -218,7 +218,7 @@ With the same frozen A2 blend, adapting class priors to the unlabelled test dist
 \subsection{Ranking and dependence on the label mix}
 For B+P, LR achieved a ROC AUC of 0.9330 (95\% CI 0.9139--0.9499) and AP of 0.9728 (0.9632--0.9810). The four main systems with archived class scores had ROC AUCs of 0.9330--0.9451 and APs of 0.9728--0.9775. A random ranking has a population precision baseline equal to the review share, here 0.7276. The recorded operating decisions were derived from three-class calls, so they need not coincide with a threshold on the summed score.
 
-\fig{4}{Fig4_discrimination}{Discrimination and predictive values for the B+P endpoint. A and B use archived scores. C and D hold each system's observed sensitivity and specificity fixed while varying the assumed review share from 1\% to 75\%. The vertical lines mark 545/749. The PR and NPV axes are truncated to show differences.}
+\fig{4}{Fig4_discrimination}{Discrimination and predictive values for the B+P endpoint. A and B use archived scores. C and D hold each system's observed sensitivity and specificity fixed while varying the assumed review share from 1\% to 75\%. The vertical lines mark 545/749. The NPV axis is truncated to show differences.}
 \begin{table*}[t]
 \centering
 \caption{Ranking metrics and the effect of changing the target}\label{tab:6}
@@ -226,13 +226,13 @@ For B+P, LR achieved a ROC AUC of 0.9330 (95\% CI 0.9139--0.9499) and AP of 0.97
 \note{The first five rows evaluate B+P. The last two use the positive class alone (419/749) and its own score. The A2 variant omits class multipliers. Supplement S7 reports A1 and A5 rankings from independent refits.}
 \end{table*}
 
-At the observed review share, LR had PPV 0.9456 and NPV 0.6568. At an assumed 5\% review share, these values became 0.2551 and 0.9898. Per 1,000 sequences this corresponds to about 41 true flags, 121 false flags and nine misses. This is a label-shift scenario, not a prediction of disease prevalence or school screening yield.
+At the observed review share, LR had PPV 0.9456 and NPV 0.6568. At an assumed 5\% review share, these values became 0.2551 and 0.9898. Per 1,000 sequences this corresponds to about 41 true flags, 121 false flags and nine misses. These estimates describe a hypothetical review-label frequency with fixed sensitivity and specificity.
 
 
 \subsection{What the gait features contributed}
 Using only the means of the 51 channels gave macro-F1 of 0.6830, compared with 0.6179 using only their SDs. The difference between means alone and the full representation was $-0.0318$ (Holm $p=0.0928$). Removing keypoint confidence reduced macro-F1 to 0.6547 (Holm $p=0.0026$). Confidence alone achieved 0.5083. The archived frame IoU summary added little to full pose features (difference $+0.0013$, 95\% CI $-0.0021$ to 0.0056).
 
-\fig{5}{Fig5_gait_ablation}{Feature and order analyses. A uses the released split, with full LR marked by a dashed line. B uses only the separate pilot-to-remainder split. Horizontal lines show marginal 95\% CIs. Panel B cannot be ranked against panel A.}
+\fig{5}{Fig5_gait_ablation}{Feature and order analyses. A uses the released split, with full LR marked by a dashed line. B uses only the separate pilot-to-remainder split. Horizontal lines show marginal 95\% CIs. Panels A and B use different training and test sets.}
 
 In the separate grid experiment, adding lag differences to pooled features changed macro-F1 from 0.4527 to 0.4342 (difference $-0.0185$, 95\% CI $-0.0563$ to 0.0214). Shuffling tile order before refitting yielded a median of 0.4358 across 100 repetitions. The selected lags showed no clear incremental benefit at this sampling density.
 
@@ -253,7 +253,7 @@ The 300-frame coordinate-only 1D-CNN achieved 0.7285 (95\% CI 0.6914--0.7625), a
 \subsection{What the benchmark measures}
 A high specificity can arise from almost never flagging a sequence. The extreme case was a prompt that flagged one of 749 sequences. Similarly, the high observed PPV of supervised methods partly reflects the enrichment of the test split. In practice, a service would need to specify the relative costs of missed findings and unnecessary review, then validate a locked decision rule in its intended population.
 
-The distinction between B and P deserves particular attention. A model can miss the positive label while still flagging a sequence under a merged rule. The original structured prompt described the intermediate category as uncertain. It did not define a diagnosis of poor posture. A future clinical study should record postural findings separately, define how they relate to the screening pathway and avoid relabelling borderline cases retrospectively.
+The distinction between B and P affects triage: a prediction that confuses these two classes can still flag a sequence under the merged rule. The intermediate category represents uncertainty. A prospective clinical study should record postural findings separately and define their role in the screening pathway.
 
 
 \subsection{Comparison with the dataset literature}
@@ -269,17 +269,17 @@ The full-rate analysis provided a direct test of whether order added information
 \subsection{Limits of clinical interpretation}
 This single-school evaluation has neither independent radiographic adjudication nor paired clinical comparator records. More sequences per positive participant may overweight some individuals. Scores are conditional on one split and one recorded run per condition. Three direct model identifiers are a limited sample, and hosted snapshots could not be independently authenticated. Protocol differences include fitting, tools, features and label access. Their performance gap cannot isolate a causal effect of agent use.
 
-A prospective evaluation should involve spine surgery and radiology across independent sites. Readers should be blinded to model outputs, with separate recording of the forward bend test, trunk rotation and clinically indicated standing radiographs. The design should address partial verification, reader disagreement, participant clustering, calibration and external validation \cite{stard,tripod,risk,cal,decide}. Clinical utility and safety remain untested.
+A prospective evaluation should involve spine surgery and radiology across independent sites. Readers should be blinded to model outputs, with separate recording of the forward bend test, trunk rotation and clinically indicated standing radiographs. The design should address partial verification, reader disagreement, participant clustering, calibration and external validation \cite{stard,tripod,risk,cal,decide}.
 
 \section{Conclusion}
-In this sequence-level benchmark, direct prompts rarely recovered positive labels. Supervised coding agents approached the performance of a fixed logistic model. Temporal and trunk--pelvis features gave an exploratory improvement over pooled summaries, but cycle-frequency normalisation did not and the finding requires external confirmation. The reference is a screening category. Evidence of diagnostic accuracy or patient benefit requires a different study.
+Direct zero-shot prompts rarely flagged sequences marked for review. The best supervised coding workflow approached logistic regression. Full-rate temporal and trunk--pelvis features improved exploratory classification over pooled summaries, whereas cycle-frequency normalisation did not. The benchmark provides a reproducible basis for evaluating gait-based triage and the formulation of decision rules for further assessment before radiography.
 
 \section*{Declarations}
 \subsection*{Ethics and data provenance}
 This secondary analysis used de-identified sequence representations and screening labels. No new participants were enrolled or contacted. The source report describes ethics approval and consent from participants and guardians \cite{zhou}. No radiographs or identifiable clinical records were provided to this analysis.
 
 \subsection*{Data and code availability}
-The accompanying reproducibility materials contain aggregate confusion counts, paired tables, curve coordinates, prompt templates, analysis scripts and figure code. The source gait data are available for academic use through the Scoliosis1K application process \cite{site}. Raw or derived participant-level inputs, linkage keys and provider caches are excluded. Recalculating the full analysis from individual predictions requires access to the authorized evaluation archive. The accompanying summaries permit independent checks of reported point estimates.
+The reproducibility materials are available at \url{https://github.com/Drehabwen/scolillm-bench}, including aggregate confusion counts, paired tables, curve coordinates, prompt templates, analysis scripts and figure code. The source gait data are available for academic use through the Scoliosis1K application process \cite{site}. Raw or derived participant-level inputs, linkage keys and provider caches are excluded. Recalculating the full analysis from individual predictions requires access to the authorized evaluation archive. The accompanying summaries permit independent checks of reported point estimates.
 
 \subsection*{Author contributions}
 \begin{sloppypar}

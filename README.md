@@ -1,10 +1,10 @@
-# Gait-based scoliosis screening with language models and supervised coding agents
+# ScoliLLM-Bench: Evaluating Large Language Models and Coding Agents for Gait-Based Scoliosis Screening
 
 **ScoliLLM-Bench v11 · 30 December 2026**
 
 ScoliLLM-Bench is a benchmark for evaluating how well zero-shot language models and supervised coding agents recover scoliosis screening labels from walking sequences. It uses the **Scoliosis1K** pose and silhouette release, with 744 training and 749 test sequences.
 
-> **Data are not included in this repository.** Scoliosis1K is governed by its own [Dataset Release Agreement](https://zhouzi180.github.io/Scoliosis1K/static/resources/Scoliosis1k_release_agreement.pdf). The repository contains code, prompt templates, aggregate result tables, and the v11 manuscript source. It does not redistribute pose features, silhouettes, sample-level manifests, per-sample predictions, linkage keys, or provider caches.
+> **The source dataset and sample-level analysis files are not included.** Scoliosis1K is governed by its own [Dataset Release Agreement](https://zhouzi180.github.io/Scoliosis1K/static/resources/Scoliosis1k_release_agreement.pdf). The repository contains code, prompt templates, aggregate tables, and manuscript materials. The rendered Figure 1 already includes four silhouette stills and the corresponding keypoint illustration; no standalone dataset images, pose-feature arrays, sample-level manifests, per-sample predictions, linkage keys, or provider caches are included.
 
 ## What is in v11
 

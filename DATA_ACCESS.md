@@ -1,6 +1,6 @@
 # Data access and redistribution
 
-ScoliLLM-Bench is built on **Scoliosis1K**. The dataset is not included in this repository, and no sample-level dataset content should be committed or redistributed through this repository.
+ScoliLLM-Bench is built on **Scoliosis1K**. The source dataset and sample-level analysis files are not included in this repository. Do not commit or redistribute raw dataset assets or sample-level analysis files. The manuscript materials contain an existing rendered four-frame illustration (Figure 1).
 
 ## Get the data from the official source
 
@@ -22,13 +22,12 @@ Consult the agreement itself for the full and current terms.
 For a conservative public release, this repository excludes:
 
 - pose features and keypoint arrays;
-- silhouette images/contact sheets;
+- standalone silhouette images and dataset contact sheets;
 - sample-level manifests and request JSONL files;
 - per-sample predictions, raw model outputs, and token mappings;
-- API response caches;
-- dataset-derived figures and the manuscript PDF.
+- API response caches.
 
-Only code, prompt text written by the benchmark authors, and aggregate metrics are included.
+The release contains code, authored prompts, aggregate metrics, manuscript PDFs and source, and rendered figures. Figure 1 includes four silhouette stills and a corresponding keypoint illustration rather than raw or reusable dataset files. Any use of these materials remains subject to the dataset agreement.
 
 Derived features, predictions, or re-keyed task files may still be treated as part of, or a modification of, the dataset. Before publishing any such material, obtain written permission from the Scoliosis1K dataset administrator.
 

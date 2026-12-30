@@ -78,8 +78,8 @@ for k in range(4):
    ax.plot(q,v,c=c,ls=sty,lw=1.65)
  if k==0:ax.plot([0,1],[0,1],lw=.9,color=slate,ls=(0,(4,4)));ax.set(xlabel='False-positive rate',ylabel='Sensitivity',xlim=(0,1),ylim=(0,1.016))
  elif k==1:
-  ax.axhline(545/749,c=slate,ls=(0,(4,4)),lw=.9);ax.text(.04,.74,'Reference share  0.728',color=slate,fontsize=8)
-  ax.set(xlabel='Recall',ylabel='Precision',xlim=(0,1),ylim=(.68,1.01))
+  ax.axhline(545/749,c=slate,ls=(0,(4,4)),lw=.9);ax.text(.02,.65,'Ref. 0.728',color=slate,fontsize=7.5)
+  ax.set(xlabel='Recall',ylabel='Precision',xlim=(0,1),ylim=(0,1.01),yticks=[0,.2,.4,.6,.8,1])
  else:
   ax.set(xlim=(0,.75),ylim=(0 if k==2 else .4,1.016),xlabel='Assumed share requiring review',ylabel='PPV' if k==2 else 'NPV',xticks=[0,.15,.30,.45,.6,.75]);ax.xaxis.set_major_formatter(PercentFormatter(1,decimals=0));ax.axvline(545/749,c=slate,lw=.9,ls=(0,(4,4)))
 f.legend([Line2D([0],[0],c=c,ls=sty,lw=2) for c,sty in zip(cols,ls)],['Logistic regression','RBF-SVM','A2   Claude Code · DeepSeek','A3   DeepSeek Harness'],loc='lower center',frameon=False,ncol=4,fontsize=8.7,bbox_to_anchor=(.5,-.002),columnspacing=1.55,handlelength=2.8)
